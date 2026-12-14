@@ -39,12 +39,14 @@ public class Gradjanin {
         this.prezime = prezime;
     }
 
-    public LocalDate getRodjendan() {
-        var rodjendanString = jmbg.toString().substring(0, 6);
+    int
 
-        int day = Integer.parseInt(rodjendanString.substring(0,1));
-        int month = Integer.parseInt(rodjendanString.substring(2, 3));
-        int year = Integer.parseInt(rodjendanString.substring(4, 6));
+    public LocalDate getRodjendan() {
+        var jmbgString = jmbg.toString();
+
+        int day = Integer.parseInt(jmbgString.substring(0,2));
+        int month = Integer.parseInt(jmbgString.substring(2, 4));
+        int year = Integer.parseInt(jmbgString.substring(4, 7));
         year = year >= 900 ? year + 1000 : year + 2000;
 
         return LocalDate.of(year, month, day);

@@ -57,5 +57,13 @@ public abstract class Prijava {
         this.trka = trka;
     }
 
-    abstract boolean getStartnina();
+    protected static boolean startninaFromAge(long age) {
+        return age >= 18 && age <= 70;
+    }
+
+    public abstract boolean getStartnina();
+
+    public abstract Gradjanin getGradjanin();
+
+    public abstract Email getEmail();
 }

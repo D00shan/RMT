@@ -29,7 +29,7 @@ public class AnonimnaPrijava extends Prijava {
     }
 
     @Override
-    boolean getStartnina() {
-        return false;
+    public boolean getStartnina() {
+        return startninaFromAge(gradjanin.getStarost(getTrka().getVremeOdrzavanja()));
     }
 }

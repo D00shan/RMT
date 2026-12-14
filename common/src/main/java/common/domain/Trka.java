@@ -53,6 +53,7 @@ public class Trka {
     }
 
     public void setMaxMesta(Integer maxMesta) {
+        maxMestaCheck(maxMesta);
         this.maxMesta = maxMesta;
     }
 }
