@@ -3,7 +3,6 @@ package common.domain;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.Objects;
 
 public class Gradjanin {
     private JMBG jmbg;
@@ -11,9 +10,9 @@ public class Gradjanin {
     private String prezime;
 
     public Gradjanin(JMBG jmbg, String ime, String prezime) {
-        this.jmbg = Objects.requireNonNull(jmbg, "jmbg");
-        this.ime = Validacija.tekst(ime, "ime");
-        this.prezime = Validacija.tekst(prezime, "prezime");
+        this.jmbg = jmbg;
+        this.ime = ime;
+        this.prezime = prezime;
     }
 
     public JMBG getJmbg() {
@@ -21,7 +20,7 @@ public class Gradjanin {
     }
 
     public void setJmbg(JMBG jmbg) {
-        this.jmbg = Objects.requireNonNull(jmbg, "jmbg");
+        this.jmbg = jmbg;
     }
 
     public String getIme() {
@@ -29,7 +28,7 @@ public class Gradjanin {
     }
 
     public void setIme(String ime) {
-        this.ime = Validacija.tekst(ime, "ime");
+        this.ime = ime;
     }
 
     public String getPrezime() {
@@ -37,14 +36,25 @@ public class Gradjanin {
     }
 
     public void setPrezime(String prezime) {
-        this.prezime = Validacija.tekst(prezime, "prezime");
+        this.prezime = prezime;
     }
 
+    int
+
     public LocalDate getRodjendan() {
-        return jmbg.getRodjendan();
+        var jmbgString = jmbg.toString();
+
+        int day = Integer.parseInt(jmbgString.substring(0,2));
+        int month = Integer.parseInt(jmbgString.substring(2, 4));
+        int year = Integer.parseInt(jmbgString.substring(4, 7));
+        year = year >= 900 ? year + 1000 : year + 2000;
+
+        return LocalDate.of(year, month, day);
     }
 
     public long getStarost(LocalDateTime date) {
-        return ChronoUnit.YEARS.between(getRodjendan(), date.toLocalDate());
+        var rodjendan = getRodjendan();
+
+        return ChronoUnit.YEARS.between(rodjendan, date);
     }
 }

@@ -1,7 +1,5 @@
 package common.domain;
 
-import java.util.Objects;
-
 public class Korisnik {
     private Long korisnikID;
     private String username;
@@ -11,10 +9,10 @@ public class Korisnik {
 
     public Korisnik(Long korisnikID, String username, String password, Email email, Gradjanin gradjanin) {
         this.korisnikID = korisnikID;
-        this.username = Validacija.tekst(username, "username");
-        this.password = Validacija.tekst(password, "password");
-        this.email = Objects.requireNonNull(email, "email");
-        this.gradjanin = Objects.requireNonNull(gradjanin, "gradjanin");
+        this.username = username;
+        this.password = password;
+        this.email = email;
+        this.gradjanin = gradjanin;
     }
 
     public Long getKorisnikID() {
@@ -30,7 +28,7 @@ public class Korisnik {
     }
 
     public void setUsername(String username) {
-        this.username = Validacija.tekst(username, "username");
+        this.username = username;
     }
 
     public String getPassword() {
@@ -38,7 +36,7 @@ public class Korisnik {
     }
 
     public void setPassword(String password) {
-        this.password = Validacija.tekst(password, "password");
+        this.password = password;
     }
 
     public Email getEmail() {
@@ -46,7 +44,7 @@ public class Korisnik {
     }
 
     public void setEmail(Email email) {
-        this.email = Objects.requireNonNull(email, "email");
+        this.email = email;
     }
 
     public Gradjanin getGradjanin() {
@@ -54,6 +52,6 @@ public class Korisnik {
     }
 
     public void setGradjanin(Gradjanin gradjanin) {
-        this.gradjanin = Objects.requireNonNull(gradjanin, "gradjanin");
+        this.gradjanin = gradjanin;
     }
 }
