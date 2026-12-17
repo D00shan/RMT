@@ -10,6 +10,22 @@ public class JMBG {
             throw new IllegalArgumentException("Jmbg format invalid");
         }
         this.jmbgString = jmbgString;
+
+        try {
+            getRodjendan();
+        } catch (Exception e) {
+            throw new IllegalArgumentException("jmbg string must contain valid date");
+        }
+    }
+
+    public LocalDate getRodjendan() {
+        int day = Integer.parseInt(jmbgString.substring(0, 2));
+        int month = Integer.parseInt(jmbgString.substring(2, 4));
+        int year = Integer.parseInt(jmbgString.substring(4, 7));
+
+        year = year >= 900 ? year + 1000 : year + 2000;
+
+        return LocalDate.of(year, month, day);
     }
 
     @Override

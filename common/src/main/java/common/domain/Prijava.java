@@ -57,11 +57,21 @@ public abstract class Prijava {
         this.trka = trka;
     }
 
-    protected static boolean startninaFromAge(long age) {
+    public boolean getStartnina() {
+        long age = getGradjanin().getStarost(trka.getVremeOdrzavanja());
+
         return age >= 18 && age <= 70;
     }
 
-    public abstract boolean getStartnina();
+    public StatusPrijave getStatus(LocalDateTime moment) {
+        if (!moment.isBefore(trka.getVremeOdrzavanja()))
+            return StatusPrijave.ZAVRSENA;
+
+        if (!trka.isPrijavaOtvorena(moment))
+            return StatusPrijave.ZAKLJUCANA;
+
+        return StatusPrijave.U_OBRADI;
+    }
 
     public abstract Gradjanin getGradjanin();
 

@@ -39,22 +39,7 @@ public class Gradjanin {
         this.prezime = prezime;
     }
 
-    int
-
-    public LocalDate getRodjendan() {
-        var jmbgString = jmbg.toString();
-
-        int day = Integer.parseInt(jmbgString.substring(0,2));
-        int month = Integer.parseInt(jmbgString.substring(2, 4));
-        int year = Integer.parseInt(jmbgString.substring(4, 7));
-        year = year >= 900 ? year + 1000 : year + 2000;
-
-        return LocalDate.of(year, month, day);
-    }
-
     public long getStarost(LocalDateTime date) {
-        var rodjendan = getRodjendan();
-
-        return ChronoUnit.YEARS.between(rodjendan, date);
+        return ChronoUnit.YEARS.between(jmbg.getRodjendan(), date);
     }
 }

@@ -56,4 +56,8 @@ public class Trka {
         maxMestaCheck(maxMesta);
         this.maxMesta = maxMesta;
     }
+
+    public boolean isPrijavaOtvorena(LocalDateTime moment) {
+        return moment.isBefore(vremeOdrzavanja.minusDays(2));
+    }
 }
