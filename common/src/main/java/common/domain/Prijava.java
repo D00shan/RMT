@@ -1,6 +1,7 @@
 package common.domain;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 public abstract class Prijava {
     private Long prijavaID;
@@ -11,10 +12,10 @@ public abstract class Prijava {
 
     public Prijava(Long prijavaID, Integer startniBroj, Velicina velicinaMajice, LocalDateTime datumPrijave, Trka trka) {
         this.prijavaID = prijavaID;
-        this.startniBroj = startniBroj;
-        this.velicinaMajice = velicinaMajice;
-        this.datumPrijave = datumPrijave;
-        this.trka = trka;
+        this.startniBroj = proveriStartniBroj(startniBroj);
+        this.velicinaMajice = Objects.requireNonNull(velicinaMajice, "velicinaMajice");
+        this.datumPrijave = Objects.requireNonNull(datumPrijave, "datumPrijave");
+        this.trka = Objects.requireNonNull(trka, "trka");
     }
 
     public Long getPrijavaID() {
@@ -30,7 +31,7 @@ public abstract class Prijava {
     }
 
     public void setStartniBroj(Integer startniBroj) {
-        this.startniBroj = startniBroj;
+        this.startniBroj = proveriStartniBroj(startniBroj);
     }
 
     public Velicina getVelicinaMajice() {
@@ -38,7 +39,7 @@ public abstract class Prijava {
     }
 
     public void setVelicinaMajice(Velicina velicinaMajice) {
-        this.velicinaMajice = velicinaMajice;
+        this.velicinaMajice = Objects.requireNonNull(velicinaMajice, "velicinaMajice");
     }
 
     public LocalDateTime getDatumPrijave() {
@@ -46,7 +47,7 @@ public abstract class Prijava {
     }
 
     public void setDatumPrijave(LocalDateTime datumPrijave) {
-        this.datumPrijave = datumPrijave;
+        this.datumPrijave = Objects.requireNonNull(datumPrijave, "datumPrijave");
     }
 
     public Trka getTrka() {
@@ -54,14 +55,27 @@ public abstract class Prijava {
     }
 
     public void setTrka(Trka trka) {
-        this.trka = trka;
+        this.trka = Objects.requireNonNull(trka, "trka");
     }
 
-    protected static boolean startninaFromAge(long age) {
-        return age >= 18 && age <= 70;
+    private static Integer proveriStartniBroj(Integer startniBroj) {
+        if (startniBroj != null && startniBroj <= 0) {
+            throw new IllegalArgumentException("StartniBroj must be positive when assigned");
+        }
+        return startniBroj;
     }
 
-    public abstract boolean getStartnina();
+    public boolean getStartnina() {
+        long starost = getGradjanin().getStarost(trka.getVremeOdrzavanja());
+        return starost >= 18 && starost <= 70;
+    }
+
+    public StatusPrijave getStatus(LocalDateTime vreme) {
+        if (!vreme.isBefore(trka.getVremeOdrzavanja())) {
+            return StatusPrijave.ZAVRSENA;
+        }
+        return trka.isPrijavaOtvorena(vreme) ? StatusPrijave.U_OBRADI : StatusPrijave.ZAKLJUCANA;
+    }
 
     public abstract Gradjanin getGradjanin();
 

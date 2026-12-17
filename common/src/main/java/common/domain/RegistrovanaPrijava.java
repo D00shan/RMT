@@ -1,6 +1,7 @@
 package common.domain;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class RegistrovanaPrijava extends Prijava {
     private StartPaket startPaket;
@@ -8,8 +9,8 @@ public class RegistrovanaPrijava extends Prijava {
 
     public RegistrovanaPrijava(Long prijavaID, Integer startniBroj, Velicina velicinaMajice, LocalDateTime datumPrijave, Trka trka, StartPaket startPaket, Korisnik korisnik) {
         super(prijavaID, startniBroj, velicinaMajice, datumPrijave, trka);
-        this.startPaket = startPaket;
-        this.korisnik = korisnik;
+        this.startPaket = Objects.requireNonNull(startPaket, "startPaket");
+        this.korisnik = Objects.requireNonNull(korisnik, "korisnik");
     }
 
     public StartPaket getStartPaket() {
@@ -17,7 +18,7 @@ public class RegistrovanaPrijava extends Prijava {
     }
 
     public void setStartPaket(StartPaket startPaket) {
-        this.startPaket = startPaket;
+        this.startPaket = Objects.requireNonNull(startPaket, "startPaket");
     }
 
     public Korisnik getKorisnik() {
@@ -25,14 +26,7 @@ public class RegistrovanaPrijava extends Prijava {
     }
 
     public void setKorisnik(Korisnik korisnik) {
-        this.korisnik = korisnik;
-    }
-
-    @Override
-    public boolean getStartnina() {
-        long age = korisnik.getGradjanin().getStarost(getTrka().getVremeOdrzavanja());
-
-        return startninaFromAge(age);
+        this.korisnik = Objects.requireNonNull(korisnik, "korisnik");
     }
 
     @Override

@@ -1,12 +1,14 @@
 package common.domain;
 
+import java.util.Objects;
+
 public class Session {
     private Long sessionId;
     private Korisnik korisnik;
 
     public Session(Long sessionId, Korisnik korisnik) {
         this.sessionId = sessionId;
-        this.korisnik = korisnik;
+        this.korisnik = Objects.requireNonNull(korisnik, "korisnik");
     }
 
     public Long getSessionId() {
@@ -22,6 +24,6 @@ public class Session {
     }
 
     public void setKorisnik(Korisnik korisnik) {
-        this.korisnik = korisnik;
+        this.korisnik = Objects.requireNonNull(korisnik, "korisnik");
     }
 }
