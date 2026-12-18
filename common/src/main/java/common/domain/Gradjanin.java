@@ -1,10 +1,11 @@
 package common.domain;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
-public class Gradjanin {
+public class Gradjanin implements Serializable {
     private JMBG jmbg;
     private String ime;
     private String prezime;

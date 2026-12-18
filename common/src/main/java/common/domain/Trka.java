@@ -1,8 +1,9 @@
 package common.domain;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class Trka {
+public class Trka implements Serializable {
     private Long trkaID;
     private String naziv;
     private LocalDateTime vremeOdrzavanja;

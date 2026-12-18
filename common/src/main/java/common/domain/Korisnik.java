@@ -1,6 +1,8 @@
 package common.domain;
 
-public class Korisnik {
+import java.io.Serializable;
+
+public class Korisnik implements Serializable {
     private Long korisnikID;
     private String username;
     private String password;

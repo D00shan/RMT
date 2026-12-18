@@ -1,8 +1,9 @@
 package common.domain;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public abstract class Prijava {
+public abstract class Prijava implements Serializable {
     private Long prijavaID;
     private Integer startniBroj;
     private Velicina velicinaMajice;

@@ -1,6 +1,8 @@
 package common.domain;
 
-public class Session {
+import java.io.Serializable;
+
+public class Session implements Serializable {
     private Long sessionId;
     private Korisnik korisnik;
 

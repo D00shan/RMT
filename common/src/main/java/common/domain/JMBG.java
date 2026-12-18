@@ -1,8 +1,9 @@
 package common.domain;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
-public class JMBG {
+public class JMBG implements Serializable {
     private String jmbgString;
 
     public JMBG(String jmbgString) {
