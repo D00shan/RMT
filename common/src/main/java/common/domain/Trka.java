@@ -58,6 +58,6 @@ public class Trka {
     }
 
     public boolean isPrijavaOtvorena(LocalDateTime moment) {
-        return moment.isBefore(vremeOdrzavanja.minusDays(2));
+        return !moment.isAfter(vremeOdrzavanja.minusHours(48));
     }
 }

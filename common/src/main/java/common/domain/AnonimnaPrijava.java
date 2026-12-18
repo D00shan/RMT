@@ -1,8 +1,9 @@
 package common.domain;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class AnonimnaPrijava extends Prijava {
+public class AnonimnaPrijava extends Prijava implements Serializable {
     private Email email;
     private Gradjanin gradjanin;
 
@@ -26,10 +27,5 @@ public class AnonimnaPrijava extends Prijava {
 
     public void setGradjanin(Gradjanin gradjanin) {
         this.gradjanin = gradjanin;
-    }
-
-    @Override
-    public boolean getStartnina() {
-        return startninaFromAge(gradjanin.getStarost(getTrka().getVremeOdrzavanja()));
     }
 }

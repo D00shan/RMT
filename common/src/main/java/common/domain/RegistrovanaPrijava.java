@@ -29,13 +29,6 @@ public class RegistrovanaPrijava extends Prijava {
     }
 
     @Override
-    public boolean getStartnina() {
-        long age = korisnik.getGradjanin().getStarost(getTrka().getVremeOdrzavanja());
-
-        return startninaFromAge(age);
-    }
-
-    @Override
     public Gradjanin getGradjanin() {
         return korisnik.getGradjanin();
     }
