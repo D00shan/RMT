@@ -10,31 +10,29 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 
 public class ClientHandler implements Runnable {
-    private Socket socket;
-    private ObjectOutputStream sout;
-    private ObjectInputStream sin;
+    final private Socket socket;
 
     public ClientHandler(Socket socket) throws IOException {
         this.socket = socket;
-
-        sout = new ObjectOutputStream(socket.getOutputStream());
-        sin = new ObjectInputStream(socket.getInputStream());
     }
 
     @Override
     public void run() {
-        while (true) {
-            try {
+
+        try(socket;
+            var sout = new ObjectOutputStream(socket.getOutputStream());
+            var sin = new ObjectInputStream(socket.getInputStream())) {
+            while (true) {
                 Request req = (Request) sin.readObject();
 
                 sout.writeObject(new Response("HEALTHY"));
                 sout.flush();
-            } catch (EOFException e) {
-                System.out.println("A client has disconnected");
-                break;
-            } catch (ClassNotFoundException | IOException e) {
-                throw new RuntimeException(e);
+                sout.reset();
             }
+        } catch (EOFException e) {
+            System.out.println("A client has disconnected");
+        } catch (ClassNotFoundException | IOException e) {
+            throw new RuntimeException(e);
         }
     }
 }

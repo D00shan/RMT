@@ -3,8 +3,8 @@ package common.net;
 import java.io.Serializable;
 
 public class Request implements Serializable {
-    private Method method;
-    private Serializable body;
+    final private Method method;
+    final private Serializable body;
 
     public Request(Method method, Serializable body) {
         this.method = method;
