@@ -1,29 +1,24 @@
 package main;
 
-import common.net.Request;
-import common.net.Response;
+import thread.ClientHandler;
 
 import java.io.*;
 import java.net.ServerSocket;
 
 class ServerMain {
-    static void main() throws IOException, ClassNotFoundException {
+    static void main() throws IOException {
         var ss = new ServerSocket(9000);
 
         System.out.println("Server listening");
 
-        var socket = ss.accept();
+        while(true) {
+            var socket = ss.accept();
 
-        System.out.println("Connected with a client");
+            System.out.println("Connected with a client");
 
-        var sout = new ObjectOutputStream(socket.getOutputStream());
-        var sin = new ObjectInputStream(socket.getInputStream());
+            var handler = new ClientHandler(socket);
 
-        Request req;
-
-        while ((req = (Request) sin.readObject()) != null) {
-            sout.writeObject(new Response("HEALTHY"));
-            sout.flush();
+            (new Thread(handler)).start();
         }
     }
 }

@@ -14,21 +14,26 @@ public enum Controller {
     INSTANCE;
 
     private Socket socket;
+    private ObjectOutputStream sout;
+    private ObjectInputStream sin;
 
     private Response sendRequest(Method method, Serializable body) throws IOException, ClassNotFoundException {
         Request req = new Request(method, body);
 
-        var sout = new ObjectOutputStream(socket.getOutputStream());
-        var sin = new ObjectInputStream(socket.getInputStream());
-
         sout.writeObject(req);
         sout.flush();
+        sout.reset();
 
         return (Response) sin.readObject();
     }
 
-    public void setSocket(Socket socket) {
+    public void setSocket(Socket socket) throws IOException {
         this.socket = socket;
+
+
+        sout = new ObjectOutputStream(socket.getOutputStream());
+        sin = new ObjectInputStream(socket.getInputStream());
+
     }
 
     public boolean healthcheck() {
