@@ -3,11 +3,11 @@ package common.net;
 import java.io.Serializable;
 
 public class Response implements Serializable {
-    private Object body;
+    private Serializable body;
     private Exception exception;
     private boolean valid;
 
-    public Response(Object body) {
+    public Response(Serializable body) {
         this.body = body;
         valid = true;
     }
@@ -17,7 +17,7 @@ public class Response implements Serializable {
         valid = false;
     }
 
-    public Object getBody() {
+    public Serializable getBody() {
         return body;
     }
 

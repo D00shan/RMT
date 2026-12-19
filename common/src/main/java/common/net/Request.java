@@ -4,11 +4,11 @@ import java.io.Serializable;
 
 public class Request implements Serializable {
     private Method method;
-    private Object body;
+    private Serializable body;
 
     public Request() {}
 
-    public Request(Method method, Object body) {
+    public Request(Method method, Serializable body) {
         this.method = method;
         this.body = body;
     }
@@ -25,7 +25,7 @@ public class Request implements Serializable {
         return body;
     }
 
-    public void setBody(Object body) {
+    public void setBody(Serializable body) {
         this.body = body;
     }
 }
