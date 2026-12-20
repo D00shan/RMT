@@ -28,9 +28,11 @@ public class TrkeForm {
     }
 
     public void init() {
-        parent = new JDialog(owner, "Trke");
+        parent = new JDialog(owner, "Trke", true);
+        parent.setContentPane(panel1);
 
         parent.setVisible(true);
         parent.setSize(500, 750);
+        parent.setLocationRelativeTo(owner);
     }
 }
