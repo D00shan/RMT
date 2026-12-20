@@ -32,7 +32,7 @@ public class MainForm {
 
     private void trkeHandler(ActionEvent actionEvent) {
         try {
-            var tf = new TrkeForm(parent);
+            var tf = new TrkeForm(parent, Controller.INSTANCE.getTrke());
             tf.init();
         } catch (Exception e) {
             JOptionPane.showMessageDialog(parent, "Došlo je do greške pri traženju podataka", "ERROR" ,JOptionPane.ERROR_MESSAGE);
