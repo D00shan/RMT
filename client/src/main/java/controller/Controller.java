@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
-import java.net.ConnectException;
 import java.net.Socket;
 import java.util.List;
 
@@ -21,7 +20,7 @@ public enum Controller {
     private ObjectOutputStream sout;
     private ObjectInputStream sin;
 
-    private Response sendRequest(Method method, Serializable body) throws IOException, ConnectionException {
+    private Response sendRequest(Method method, Serializable body) throws ConnectionException {
         Request req = new Request(method, body);
         try {
             sout.writeObject(req);
@@ -30,7 +29,12 @@ public enum Controller {
 
             return (Response) sin.readObject();
         } catch (IOException | ClassNotFoundException e) {
-            socket.close();
+            try {
+                socket.close();
+            } catch (IOException ex) {
+                e.addSuppressed(ex);
+            }
+
             throw new ConnectionException(e);
         }
     }
@@ -45,17 +49,15 @@ public enum Controller {
 
     }
 
-    public String healthcheck() {
-        try {
-            var res = sendRequest(Method.HEALTHCHECK, null);
+    public String healthcheck() throws ConnectionException {
+        var res = sendRequest(Method.HEALTHCHECK, null);
 
-            if(res.isValid())
-                return (String) res.getBody();
-            else
-                throw new RuntimeException();
-        } catch (Exception e) {
-            throw new RuntimeException("Konekcija nije uspesno uspostavljena");
-        }
+        if (!res.isValid())
+            throw new ConnectionException(
+                    "Konekcija nije uspešno uspostavljena"
+            );
+
+        return (String) res.getBody();
     }
 
     public List<Trka> getTrke() throws IOException, ConnectionException {
