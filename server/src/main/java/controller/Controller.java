@@ -13,7 +13,7 @@ public enum Controller {
     private DatabaseBroker dbbr = DatabaseBroker.INSTANCE;
 
     public Response healthcheck(Request req) {
-        return new Response("HEALTHY");
+        return new Response("Konekcija sa serverom usepsno uspostavljena");
     }
 
     public Response getTrke() throws Exception {

@@ -3,10 +3,10 @@ package ui;
 import controller.Controller;
 
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 
 public class MainForm {
-    private JButton healthcheckBtn;
     private JPanel mainPanel;
     private JButton trkeBtn;
     private JFrame parent;
@@ -16,17 +16,17 @@ public class MainForm {
     }
 
     private void initComponents() {
-        healthcheckBtn.addActionListener(this::healthCheckHandler);
         trkeBtn.addActionListener(this::trkeHandler);
     }
 
-    private void healthCheckHandler(ActionEvent actionEvent) {
-        var healthy = Controller.INSTANCE.healthcheck();
+    private void healthCheckHandler() {
+        try {
+            var msg = Controller.INSTANCE.healthcheck();
 
-        if(healthy) {
-            JOptionPane.showMessageDialog(parent, "Service is healthy");
-        } else {
-            JOptionPane.showMessageDialog(parent, "Service is not healthy", "ERROR" ,JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(parent, msg);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(parent, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            parent.dispose();
         }
     }
 
@@ -52,5 +52,7 @@ public class MainForm {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         frame.setSize(200, 100);
+
+        healthCheckHandler();
     }
 }

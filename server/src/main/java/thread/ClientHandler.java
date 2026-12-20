@@ -25,7 +25,10 @@ public class ClientHandler implements Runnable {
                 case GET_TRKE -> Controller.INSTANCE.getTrke();
             };
         } catch (Exception e) {
-            return new Response(e);
+            var exception = new RuntimeException(e.toString());
+            exception.setStackTrace(e.getStackTrace());
+
+            return new Response(exception);
         }
     }
 

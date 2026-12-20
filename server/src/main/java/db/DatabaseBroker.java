@@ -1,6 +1,7 @@
 package db;
 
 import common.domain.Trka;
+import org.sqlite.SQLiteConfig;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -38,7 +39,11 @@ public enum DatabaseBroker {
     }
 
     public void connect() throws SQLException {
-        conn = DriverManager.getConnection("jdbc:sqlite:" + DB_PATH);
+        var config = new SQLiteConfig();
+        config.enforceForeignKeys(true);
+
+        conn = DriverManager.getConnection("jdbc:sqlite:" + DB_PATH,
+                config.toProperties());
     }
 
     public void disconnect() throws SQLException {

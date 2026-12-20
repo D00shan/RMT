@@ -38,13 +38,16 @@ public enum Controller {
 
     }
 
-    public boolean healthcheck() {
+    public String healthcheck() {
         try {
             var res = sendRequest(Method.HEALTHCHECK, null);
 
-            return res.isValid();
+            if(res.isValid())
+                return (String) res.getBody();
+            else
+                throw new RuntimeException();
         } catch (Exception e) {
-            return false;
+            throw new RuntimeException("Konekcija nije uspesno uspostavljena");
         }
     }
 
