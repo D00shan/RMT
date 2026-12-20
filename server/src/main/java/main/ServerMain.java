@@ -7,9 +7,11 @@ import java.io.*;
 import java.net.ServerSocket;
 
 class ServerMain {
-    static void main() throws IOException {
+    static void main() throws IOException, ClassNotFoundException {
         DatabaseBroker.INSTANCE.init();
         var ss = new ServerSocket(9000);
+
+        Class.forName("org.sqlite.JDBC");
 
         System.out.println("Server listening");
 

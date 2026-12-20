@@ -5,12 +5,11 @@ import controller.Controller;
 import ui.tableModels.TrkeTableModel;
 
 import javax.swing.*;
-import java.io.IOException;
 import java.util.List;
 
 public class TrkeForm {
 
-    private JTable table1;
+    private JTable table;
     private JPanel panel1;
     private JButton closeBtn;
     private JDialog parent;
@@ -25,9 +24,7 @@ public class TrkeForm {
         List<Trka> trke = Controller.INSTANCE.getTrke();
 
 
-        table1.setModel(new TrkeTableModel(trke));
-
-        System.out.println(trke);
+        table.setModel(new TrkeTableModel(trke));
     }
 
     public void init() {

@@ -32,4 +32,13 @@ public class TrkeTableModel extends AbstractTableModel {
             return trka.getMaxMesta();
         }
     }
+
+    @Override
+    public String getColumnName(int column) {
+        if(column == 0) {
+            return "Naziv";
+        } else {
+            return "Kapacitet";
+        }
+    }
 }
