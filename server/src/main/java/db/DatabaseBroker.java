@@ -38,7 +38,7 @@ public enum DatabaseBroker {
     }
 
     public void connect() throws SQLException {
-        conn = DriverManager.getConnection("jdbc:sqllite:" + DB_PATH);
+        conn = DriverManager.getConnection("jdbc:sqlite:" + DB_PATH);
     }
 
     public void disconnect() throws SQLException {
@@ -67,7 +67,7 @@ public enum DatabaseBroker {
             throw new RuntimeException("Attempted to rollback transaction without an initialized connection");
     }
 
-    public <T> T executeTransaction(Transaction<T> transaction) throws Exception {
+    public synchronized <T> T executeTransaction(Transaction<T> transaction) throws Exception {
         connect();
 
         T result;

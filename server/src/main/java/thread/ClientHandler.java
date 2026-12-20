@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.net.SocketException;
 
 public class ClientHandler implements Runnable {
     final private Socket socket;
@@ -43,7 +44,7 @@ public class ClientHandler implements Runnable {
                 sout.flush();
                 sout.reset();
             }
-        } catch (EOFException e) {
+        } catch (EOFException | SocketException e) {
             System.out.println("A client has disconnected");
         } catch (ClassNotFoundException | IOException e) {
             throw new RuntimeException(e);

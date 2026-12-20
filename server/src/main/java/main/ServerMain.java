@@ -1,5 +1,6 @@
 package main;
 
+import db.DatabaseBroker;
 import thread.ClientHandler;
 
 import java.io.*;
@@ -7,6 +8,7 @@ import java.net.ServerSocket;
 
 class ServerMain {
     static void main() throws IOException {
+        DatabaseBroker.INSTANCE.init();
         var ss = new ServerSocket(9000);
 
         System.out.println("Server listening");
