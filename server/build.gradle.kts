@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":common"))
+    implementation("org.xerial:sqlite-jdbc:3.53.2.1")
 }
 
 application {

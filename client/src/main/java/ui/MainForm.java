@@ -8,6 +8,7 @@ import java.awt.event.ActionEvent;
 public class MainForm {
     private JButton healthcheckBtn;
     private JPanel mainPanel;
+    private JButton trkeBtn;
     private JFrame parent;
 
     public MainForm() {
@@ -16,6 +17,7 @@ public class MainForm {
 
     private void initComponents() {
         healthcheckBtn.addActionListener(this::healthCheckHandler);
+        trkeBtn.addActionListener(this::trkeHandler);
     }
 
     private void healthCheckHandler(ActionEvent actionEvent) {
@@ -25,6 +27,16 @@ public class MainForm {
             JOptionPane.showMessageDialog(parent, "Service is healthy");
         } else {
             JOptionPane.showMessageDialog(parent, "Service is not healthy", "ERROR" ,JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void trkeHandler(ActionEvent actionEvent) {
+        try {
+            var tf = new TrkeForm(parent);
+            tf.init();
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(parent, "Došlo je do greške pri traženju podataka", "ERROR" ,JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
         }
     }
 

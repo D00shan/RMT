@@ -2,6 +2,7 @@ package thread;
 
 import common.net.Request;
 import common.net.Response;
+import controller.Controller;
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -16,6 +17,17 @@ public class ClientHandler implements Runnable {
         this.socket = socket;
     }
 
+    private Response route(Request req) {
+        try {
+            return switch (req.getMethod()) {
+                case HEALTHCHECK -> Controller.INSTANCE.healthcheck(req);
+                case GET_TRKE -> Controller.INSTANCE.getTrke();
+            };
+        } catch (Exception e) {
+            return new Response(e);
+        }
+    }
+
     @Override
     public void run() {
 
@@ -25,7 +37,9 @@ public class ClientHandler implements Runnable {
             while (true) {
                 Request req = (Request) sin.readObject();
 
-                sout.writeObject(new Response("HEALTHY"));
+                Response res = route(req);
+
+                sout.writeObject(res);
                 sout.flush();
                 sout.reset();
             }

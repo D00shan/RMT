@@ -1,5 +1,6 @@
 package controller;
 
+import common.domain.Trka;
 import common.net.Method;
 import common.net.Request;
 import common.net.Response;
@@ -9,6 +10,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.net.Socket;
+import java.util.List;
 
 public enum Controller {
     INSTANCE;
@@ -44,5 +46,14 @@ public enum Controller {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    public List<Trka> getTrke() throws IOException, ClassNotFoundException {
+        Response res = sendRequest(Method.GET_TRKE, null);
+
+        if(!res.isValid())
+            throw new RuntimeException(res.getException());
+
+        return (List<Trka>) res.getBody();
     }
 }
