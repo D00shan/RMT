@@ -2,13 +2,15 @@ package controller;
 
 import common.domain.*;
 import common.dto.NovaPrijavaDTO;
-import java.time.LocalDateTime;
+import common.dto.PretragaPrijavaDTO;
+import common.dto.PrijavaDTO;
 import common.dto.TrkaDTO;
 import common.net.Request;
 import common.net.Response;
 import db.DatabaseBroker;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public enum Controller {
@@ -73,5 +75,15 @@ public enum Controller {
         } catch (IllegalArgumentException e) {
             return new Response(e);
         }
+    }
+
+    public Response getPrijave(Request req) throws Exception {
+        PretragaPrijavaDTO pretraga = (PretragaPrijavaDTO) req.getBody();
+        JMBG jmbg = new JMBG(pretraga.jmbg());
+        Email email = new Email(pretraga.email());
+
+        List<PrijavaDTO> prijave = dbbr.executeTransaction(() -> dbbr.getPrijave(jmbg, email));
+
+        return new Response((Serializable) prijave);
     }
 }

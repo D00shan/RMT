@@ -22,6 +22,7 @@ public class ClientHandler implements Runnable {
         try {
             return switch (req.getMethod()) {
                 case HEALTHCHECK -> Controller.INSTANCE.healthcheck(req);
+                case GET_PRIJAVE -> Controller.INSTANCE.getPrijave(req);
                 case GET_TRKE -> Controller.INSTANCE.getTrke();
                 case POST_PRIJAVA -> Controller.INSTANCE.postPrijava(req);
             };

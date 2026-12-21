@@ -2,6 +2,8 @@ package controller;
 
 import common.domain.AnonimnaPrijava;
 import common.dto.NovaPrijavaDTO;
+import common.dto.PretragaPrijavaDTO;
+import common.dto.PrijavaDTO;
 import common.dto.TrkaDTO;
 import common.exceptions.ConnectionException;
 import common.net.Method;
@@ -79,5 +81,14 @@ public enum Controller {
             throw new RuntimeException(res.getException());
 
         return (AnonimnaPrijava) res.getBody();
+    }
+
+    public List<PrijavaDTO> getPrijave(String jmbg, String email) throws ConnectionException {
+        Response res = sendRequest(Method.GET_PRIJAVE, new PretragaPrijavaDTO(jmbg, email));
+
+        if (!res.isValid())
+            throw new RuntimeException(res.getException());
+
+        return (List<PrijavaDTO>) res.getBody();
     }
 }
