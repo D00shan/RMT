@@ -4,6 +4,7 @@ import common.dto.TrkaDTO;
 import ui.tableModels.TrkeTableModel;
 
 import javax.swing.*;
+import java.awt.event.ActionEvent;
 import java.util.List;
 
 public class TrkeForm {
@@ -23,6 +24,11 @@ public class TrkeForm {
 
     private void initcomponents() {
         table.setModel(new TrkeTableModel(trke));
+        closeBtn.addActionListener(this::closeBtnHandler);
+    }
+
+    private void closeBtnHandler(ActionEvent actionEvent) {
+        parent.dispose();
     }
 
     public void init() {
