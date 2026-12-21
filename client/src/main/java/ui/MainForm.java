@@ -8,6 +8,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Consumer;
 
 public class MainForm {
     private JPanel mainPanel;
@@ -20,8 +21,8 @@ public class MainForm {
     }
 
     private void initComponents() {
-        trkeBtn.addActionListener(e -> prikaziTrke(false));
-        prijavaBtn.addActionListener(e -> prikaziTrke(true));
+        trkeBtn.addActionListener(e -> ucitajTrke(trke -> new TrkeForm(parent, trke).init()));
+        prijavaBtn.addActionListener(e -> ucitajTrke(trke -> new PrijavaForm(parent, trke).init()));
     }
 
     private void healthCheckHandler() {
@@ -35,7 +36,7 @@ public class MainForm {
         }
     }
 
-    private void prikaziTrke(boolean prijava) {
+    private void ucitajTrke(Consumer<List<TrkaDTO>> onSuccess) {
         setButtonsEnabled(false);
 
         new SwingWorker<List<TrkaDTO>, Void>() {
@@ -47,11 +48,7 @@ public class MainForm {
             @Override
             protected void done() {
                 try {
-                    List<TrkaDTO> trke = get();
-                    if (prijava)
-                        new PrijavaForm(parent, trke).init();
-                    else
-                        new TrkeForm(parent, trke).init();
+                    onSuccess.accept(get());
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException e) {
