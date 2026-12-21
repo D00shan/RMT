@@ -2,7 +2,6 @@ package controller;
 
 import common.domain.*;
 import common.dto.NovaPrijavaDTO;
-import common.dto.PotvrdaDTO;
 import java.time.LocalDateTime;
 import common.dto.TrkaDTO;
 import common.net.Request;
@@ -27,24 +26,30 @@ public enum Controller {
     }
 
     public Response postPrijava(Request req) throws Exception {
-        if (!(req.getBody() instanceof NovaPrijavaDTO data) || data.ime() == null || data.prezime() == null
-                || data.ime().isBlank() || data.prezime().isBlank() || data.velicinaMajice() == null)
+        if (!(req.getBody() instanceof NovaPrijavaDTO data) || data.gradjanin() == null)
+            return new Response(new IllegalArgumentException("Nedostaju podaci o građaninu."));
+
+        Gradjanin uneti = data.gradjanin();
+        if (uneti.getIme() == null || uneti.getPrezime() == null || uneti.getIme().isBlank()
+                || uneti.getPrezime().isBlank() || data.velicinaMajice() == null)
             return new Response(new IllegalArgumentException("Unesite ime i prezime i izaberite veličinu majice."));
 
+        String broj = uneti.getJmbg() == null ? null : uneti.getJmbg().toString();
+        String adresa = data.email() == null ? null : data.email().toString();
         JMBG jmbg;
         Email email;
         try {
-            jmbg = new JMBG(data.jmbg() == null ? "" : data.jmbg().strip());
-            email = new Email(data.email() == null ? "" : data.email().strip());
+            jmbg = new JMBG(broj == null ? "" : broj.strip());
+            email = new Email(adresa == null ? "" : adresa.strip());
         } catch (IllegalArgumentException e) {
             return new Response(new IllegalArgumentException("Neispravan format JMBG-a ili e-mail adrese."));
         }
 
         try {
-            PotvrdaDTO potvrda = dbbr.executeTransaction(() -> {
+            AnonimnaPrijava potvrda = dbbr.executeTransaction(() -> {
                 Gradjanin gradjanin = dbbr.getGradjanin(jmbg);
-                if (gradjanin == null || !gradjanin.getIme().equalsIgnoreCase(data.ime().strip())
-                        || !gradjanin.getPrezime().equalsIgnoreCase(data.prezime().strip()))
+                if (gradjanin == null || !gradjanin.getIme().equalsIgnoreCase(uneti.getIme().strip())
+                        || !gradjanin.getPrezime().equalsIgnoreCase(uneti.getPrezime().strip()))
                     throw new IllegalArgumentException("Ime, prezime i JMBG ne odgovaraju podacima iz baze građana.");
 
                 TrkaDTO izabrana = dbbr.getAllTrka().stream()
@@ -62,7 +67,7 @@ public enum Controller {
                 var prijava = new AnonimnaPrijava(null, dbbr.getSledeciStartniBroj(data.trkaID()),
                         data.velicinaMajice(), sada, trka, email, gradjanin);
                 dbbr.insertAnonimnaPrijava(prijava);
-                return new PotvrdaDTO(prijava, prijava.getStartnina());
+                return prijava;
             });
             return new Response(potvrda);
         } catch (IllegalArgumentException e) {

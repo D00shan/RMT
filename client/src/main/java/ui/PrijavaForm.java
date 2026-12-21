@@ -1,9 +1,12 @@
 package ui;
 
+import common.domain.AnonimnaPrijava;
+import common.domain.Email;
+import common.domain.Gradjanin;
+import common.domain.JMBG;
 import common.domain.Trka;
 import common.domain.Velicina;
 import common.dto.NovaPrijavaDTO;
-import common.dto.PotvrdaDTO;
 import common.dto.TrkaDTO;
 import common.exceptions.ConnectionException;
 import controller.Controller;
@@ -61,23 +64,39 @@ public class PrijavaForm {
     }
 
     private void prijaviSe() {
-        var prijava = new NovaPrijavaDTO(imeField.getText(), prezimeField.getText(),
-                jmbgField.getText(), emailField.getText(), trke.get(trkaBox.getSelectedIndex()).getTrkaID(),
-                (Velicina) velicinaBox.getSelectedItem());
+        String ime = imeField.getText().strip();
+        String prezime = prezimeField.getText().strip();
+        Velicina velicina = (Velicina) velicinaBox.getSelectedItem();
+        if (ime.isEmpty() || prezime.isEmpty() || velicina == null) {
+            JOptionPane.showMessageDialog(parent, "Unesite ime i prezime i izaberite veličinu majice.",
+                    "Greška", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        NovaPrijavaDTO prijava;
+        try {
+            JMBG jmbg = new JMBG(jmbgField.getText().strip());
+            Email email = new Email(emailField.getText().strip());
+            Gradjanin gradjanin = new Gradjanin(jmbg, ime, prezime);
+            prijava = new NovaPrijavaDTO(gradjanin, email, trke.get(trkaBox.getSelectedIndex()).getTrkaID(), velicina);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(parent, "Neispravan format JMBG-a ili e-mail adrese.",
+                    "Greška", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
         prijavaBtn.setEnabled(false);
         parent.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        new SwingWorker<PotvrdaDTO, Void>() {
+        new SwingWorker<AnonimnaPrijava, Void>() {
             @Override
-            protected PotvrdaDTO doInBackground() throws ConnectionException {
+            protected AnonimnaPrijava doInBackground() throws ConnectionException {
                 return Controller.INSTANCE.postPrijava(prijava);
             }
 
             @Override
             protected void done() {
                 try {
-                    PotvrdaDTO potvrda = get();
-                    ponudiPotvrdu(potvrda);
+                    ponudiPotvrdu(get());
                     parent.dispose();
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
@@ -99,8 +118,7 @@ public class PrijavaForm {
         }.execute();
     }
 
-    private void ponudiPotvrdu(PotvrdaDTO potvrda) {
-        var p = potvrda.prijava();
+    private void ponudiPotvrdu(AnonimnaPrijava p) {
         int izbor = JOptionPane.showConfirmDialog(parent,
                 "Uspešno ste prijavljeni. Vaš startni broj je " + p.getStartniBroj()
                         + ".\nŽelite li da preuzmete potvrdu?", "Prijava", JOptionPane.YES_NO_OPTION);
@@ -122,7 +140,7 @@ public class PrijavaForm {
                 """.formatted(p.getStartniBroj(), p.getGradjanin().getIme(), p.getGradjanin().getPrezime(),
                 p.getGradjanin().getJmbg(), p.getEmail(), p.getTrka().getNaziv(),
                 FORMAT.format(p.getTrka().getVremeOdrzavanja()), p.getVelicinaMajice(),
-                FORMAT.format(p.getDatumPrijave()), potvrda.placaStartninu() ? "Da" : "Ne");
+                FORMAT.format(p.getDatumPrijave()), p.getStartnina() ? "Da" : "Ne");
         try {
             Path downloads = Path.of(System.getProperty("user.home"), "Downloads");
             Files.createDirectories(downloads);

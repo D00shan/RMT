@@ -1,7 +1,7 @@
 package controller;
 
+import common.domain.AnonimnaPrijava;
 import common.dto.NovaPrijavaDTO;
-import common.dto.PotvrdaDTO;
 import common.dto.TrkaDTO;
 import common.exceptions.ConnectionException;
 import common.net.Method;
@@ -71,13 +71,13 @@ public enum Controller {
         return (List<TrkaDTO>) res.getBody();
     }
 
-    public PotvrdaDTO postPrijava(NovaPrijavaDTO prijava) throws ConnectionException {
+    public AnonimnaPrijava postPrijava(NovaPrijavaDTO prijava) throws ConnectionException {
         Response res = sendRequest(Method.POST_PRIJAVA, prijava);
         if (res.getException() instanceof IllegalArgumentException e)
             throw e;
         if (!res.isValid())
             throw new RuntimeException(res.getException());
 
-        return (PotvrdaDTO) res.getBody();
+        return (AnonimnaPrijava) res.getBody();
     }
 }
