@@ -3,5 +3,5 @@ package common.net;
 import java.io.Serializable;
 
 public enum Method implements Serializable {
-    HEALTHCHECK, GET_TRKE, POST_PRIJAVA, GET_PRIJAVE
+    HEALTHCHECK, GET_TRKE, POST_PRIJAVA, GET_PRIJAVE, REGISTER
 }

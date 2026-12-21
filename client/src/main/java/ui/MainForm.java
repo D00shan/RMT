@@ -15,6 +15,7 @@ public class MainForm {
     private JButton trkeBtn;
     private JButton prijavaBtn;
     private JButton prijaveBtn;
+    private JButton registracijaBtn;
     private JFrame parent;
 
     public MainForm() {
@@ -25,6 +26,7 @@ public class MainForm {
         trkeBtn.addActionListener(e -> ucitajTrke(trke -> new TrkeForm(parent, trke).init()));
         prijavaBtn.addActionListener(e -> ucitajTrke(trke -> new PrijavaForm(parent, trke).init()));
         prijaveBtn.addActionListener(e -> new PrijaveForm(parent).init());
+        registracijaBtn.addActionListener(e -> new RegistracijaForm(parent).init());
     }
 
     private void healthCheckHandler() {
@@ -73,6 +75,7 @@ public class MainForm {
         trkeBtn.setEnabled(enabled);
         prijavaBtn.setEnabled(enabled);
         prijaveBtn.setEnabled(enabled);
+        registracijaBtn.setEnabled(enabled);
     }
 
     public void init() {

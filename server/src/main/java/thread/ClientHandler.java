@@ -1,5 +1,6 @@
 package thread;
 
+import common.domain.Korisnik;
 import common.net.Request;
 import common.net.Response;
 import controller.Controller;
@@ -13,6 +14,7 @@ import java.net.SocketException;
 
 public class ClientHandler implements Runnable {
     final private Socket socket;
+    private Korisnik korisnik;
 
     public ClientHandler(Socket socket) throws IOException {
         this.socket = socket;
@@ -25,6 +27,7 @@ public class ClientHandler implements Runnable {
                 case GET_PRIJAVE -> Controller.INSTANCE.getPrijave(req);
                 case GET_TRKE -> Controller.INSTANCE.getTrke();
                 case POST_PRIJAVA -> Controller.INSTANCE.postPrijava(req);
+                case REGISTER -> //implement here;
             };
         } catch (Exception e) {
             var exception = new RuntimeException(e.toString());
