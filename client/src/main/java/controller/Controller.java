@@ -1,6 +1,7 @@
 package controller;
 
 import common.domain.AnonimnaPrijava;
+import common.domain.Korisnik;
 import common.dto.NovaPrijavaDTO;
 import common.dto.PretragaPrijavaDTO;
 import common.dto.PrijavaDTO;
@@ -81,6 +82,16 @@ public enum Controller {
             throw new RuntimeException(res.getException());
 
         return (AnonimnaPrijava) res.getBody();
+    }
+
+    public String register(Korisnik korisnik) throws ConnectionException {
+        Response res = sendRequest(Method.REGISTER, korisnik);
+        if (res.getException() instanceof IllegalArgumentException e)
+            throw e;
+        if (!res.isValid())
+            throw new RuntimeException(res.getException());
+
+        return (String) res.getBody();
     }
 
     public List<PrijavaDTO> getPrijave(String jmbg, String email) throws ConnectionException {

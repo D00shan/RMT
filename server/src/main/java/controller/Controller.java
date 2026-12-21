@@ -9,8 +9,13 @@ import common.net.Request;
 import common.net.Response;
 import db.DatabaseBroker;
 
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 import java.io.Serializable;
+import java.security.GeneralSecurityException;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.List;
 
 public enum Controller {
@@ -75,6 +80,63 @@ public enum Controller {
         } catch (IllegalArgumentException e) {
             return new Response(e);
         }
+    }
+
+    public Response register(Request req) throws Exception {
+        if (!(req.getBody() instanceof Korisnik korisnik) || korisnik.getGradjanin() == null)
+            return new Response(new IllegalArgumentException("Nedostaju podaci za registraciju."));
+
+        Gradjanin uneti = korisnik.getGradjanin();
+        if (korisnik.getUsername() == null || korisnik.getUsername().isBlank()
+                || korisnik.getPassword() == null || korisnik.getPassword().isBlank()
+                || uneti.getIme() == null || uneti.getIme().isBlank()
+                || uneti.getPrezime() == null || uneti.getPrezime().isBlank()
+                || uneti.getJmbg() == null || korisnik.getEmail() == null)
+            return new Response(new IllegalArgumentException("Popunite sva polja."));
+
+        String broj = uneti.getJmbg().toString();
+        String adresa = korisnik.getEmail().toString();
+        JMBG jmbg;
+        Email email;
+        try {
+            jmbg = new JMBG(broj == null ? "" : broj.strip());
+            email = new Email(adresa == null ? "" : adresa.strip());
+        } catch (IllegalArgumentException e) {
+            return new Response(new IllegalArgumentException("Neispravan format JMBG-a ili e-mail adrese."));
+        }
+
+        String username = korisnik.getUsername().strip();
+        String passwordHash = hashPassword(korisnik.getPassword());
+        try {
+            dbbr.executeTransaction(() -> {
+                Gradjanin gradjanin = dbbr.getGradjanin(jmbg);
+                if (gradjanin == null || !gradjanin.getIme().equalsIgnoreCase(uneti.getIme().strip())
+                        || !gradjanin.getPrezime().equalsIgnoreCase(uneti.getPrezime().strip()))
+                    throw new IllegalArgumentException("Ime, prezime i JMBG ne odgovaraju podacima iz baze građana.");
+
+                if (dbbr.postojiUsername(username))
+                    throw new IllegalArgumentException("Korisničko ime je već zauzeto.");
+                if (dbbr.postojiKorisnik(jmbg))
+                    throw new IllegalArgumentException("Korisnik sa ovim JMBG-om je već registrovan.");
+
+                dbbr.insertKorisnik(new Korisnik(null, username, passwordHash, email, gradjanin));
+                return null;
+            });
+            return new Response("Uspešno ste se registrovali.");
+        } catch (IllegalArgumentException e) {
+            return new Response(e);
+        }
+    }
+
+    private String hashPassword(String password) throws GeneralSecurityException {
+        byte[] salt = new byte[16];
+        new SecureRandom().nextBytes(salt);
+        int iterations = 600_000;
+        var spec = new PBEKeySpec(password.toCharArray(), salt, iterations, 256);
+        var factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+        byte[] hash = factory.generateSecret(spec).getEncoded();
+        var encoder = Base64.getEncoder();
+        return iterations + "$" + encoder.encodeToString(salt) + "$" + encoder.encodeToString(hash);
     }
 
     public Response getPrijave(Request req) throws Exception {

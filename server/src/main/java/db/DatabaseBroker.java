@@ -133,6 +133,35 @@ public enum DatabaseBroker {
         }
     }
 
+    public boolean postojiUsername(String username) throws SQLException {
+        try (var stmt = conn.prepareStatement("SELECT 1 FROM Korisnik WHERE username = ?")) {
+            stmt.setString(1, username);
+            try (var rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public boolean postojiKorisnik(JMBG jmbg) throws SQLException {
+        try (var stmt = conn.prepareStatement("SELECT 1 FROM Korisnik WHERE jmbg = ?")) {
+            stmt.setString(1, jmbg.toString());
+            try (var rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public void insertKorisnik(Korisnik korisnik) throws SQLException {
+        String query = "INSERT INTO Korisnik (username, password, email, jmbg) VALUES (?, ?, ?, ?)";
+        try (var stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, korisnik.getUsername());
+            stmt.setString(2, korisnik.getPassword());
+            stmt.setString(3, korisnik.getEmail().toString());
+            stmt.setString(4, korisnik.getGradjanin().getJmbg().toString());
+            stmt.executeUpdate();
+        }
+    }
+
     public boolean imaPrijavu(JMBG jmbg, LocalDate datum) throws SQLException {
         String query = """
                 SELECT 1 FROM Prijava p

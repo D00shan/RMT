@@ -27,7 +27,7 @@ public class ClientHandler implements Runnable {
                 case GET_PRIJAVE -> Controller.INSTANCE.getPrijave(req);
                 case GET_TRKE -> Controller.INSTANCE.getTrke();
                 case POST_PRIJAVA -> Controller.INSTANCE.postPrijava(req);
-                case REGISTER -> //implement here;
+                case REGISTER -> Controller.INSTANCE.register(req);
             };
         } catch (Exception e) {
             var exception = new RuntimeException(e.toString());
