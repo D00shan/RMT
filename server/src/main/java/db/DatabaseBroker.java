@@ -1,6 +1,7 @@
 package db;
 
-import common.domain.Trka;
+import common.domain.*;
+import common.dto.PrijavaDTO;
 import common.dto.TrkaDTO;
 import org.sqlite.SQLiteConfig;
 
@@ -119,5 +120,40 @@ public enum DatabaseBroker {
         }
 
         return trke;
+    }
+
+    public List<PrijavaDTO> getPrijave(JMBG jmbg, Email email) throws SQLException {
+        String query = """
+                SELECT p.prijava_id, p.startni_broj, p.velicina_majice, p.datum_prijave,
+                       t.trka_id, t.naziv, t.vreme_odrzavanja, t.max_mesta, g.ime, g.prezime
+                FROM AnonimnaPrijava a
+                JOIN Prijava p ON p.prijava_id = a.prijava_id
+                JOIN Trka t ON t.trka_id = p.trka_id
+                JOIN Gradjanin g ON g.jmbg = a.jmbg
+                WHERE a.jmbg = ? AND a.email = ?
+                ORDER BY p.datum_prijave DESC
+                """;
+        List<PrijavaDTO> prijave = new ArrayList<>();
+        LocalDateTime sada = LocalDateTime.now();
+
+        try (var statement = conn.prepareStatement(query)) {
+            statement.setString(1, jmbg.toString());
+            statement.setString(2, email.toString());
+
+            try (var rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    Gradjanin gradjanin = new Gradjanin(jmbg, rs.getString("ime"), rs.getString("prezime"));
+                    Trka trka = new Trka(rs.getInt("max_mesta"), LocalDateTime.parse(rs.getString("vreme_odrzavanja")),
+                            rs.getString("naziv"), rs.getLong("trka_id"));
+                    AnonimnaPrijava prijava = new AnonimnaPrijava(rs.getLong("prijava_id"), rs.getInt("startni_broj"),
+                            Velicina.valueOf(rs.getString("velicina_majice")), LocalDateTime.parse(rs.getString("datum_prijave")),
+                            trka, email, gradjanin);
+
+                    prijave.add(new PrijavaDTO(prijava, prijava.getStatus(sada)));
+                }
+            }
+        }
+
+        return prijave;
     }
 }

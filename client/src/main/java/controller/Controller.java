@@ -1,5 +1,7 @@
 package controller;
 
+import common.dto.PretragaPrijavaDTO;
+import common.dto.PrijavaDTO;
 import common.dto.TrkaDTO;
 import common.exceptions.ConnectionException;
 import common.net.Method;
@@ -20,7 +22,7 @@ public enum Controller {
     private ObjectOutputStream sout;
     private ObjectInputStream sin;
 
-    private Response sendRequest(Method method, Serializable body) throws ConnectionException {
+    private synchronized Response sendRequest(Method method, Serializable body) throws ConnectionException {
         Request req = new Request(method, body);
         try {
             sout.writeObject(req);
@@ -67,5 +69,14 @@ public enum Controller {
             throw new RuntimeException(res.getException());
 
         return (List<TrkaDTO>) res.getBody();
+    }
+
+    public List<PrijavaDTO> getPrijave(String jmbg, String email) throws ConnectionException {
+        Response res = sendRequest(Method.GET_PRIJAVE, new PretragaPrijavaDTO(jmbg, email));
+
+        if (!res.isValid())
+            throw new RuntimeException(res.getException());
+
+        return (List<PrijavaDTO>) res.getBody();
     }
 }

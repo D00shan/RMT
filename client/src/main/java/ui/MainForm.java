@@ -13,6 +13,7 @@ import java.util.concurrent.ExecutionException;
 public class MainForm {
     private JPanel mainPanel;
     private JButton trkeBtn;
+    private JButton prijaveBtn;
     private JFrame parent;
 
     public MainForm() {
@@ -21,6 +22,7 @@ public class MainForm {
 
     private void initComponents() {
         trkeBtn.addActionListener(this::trkeHandler);
+        prijaveBtn.addActionListener(e -> new PrijaveForm(parent).init());
     }
 
     private void healthCheckHandler() {
@@ -67,6 +69,7 @@ public class MainForm {
 
     private void setButtonsEnabled(boolean enabled) {
         trkeBtn.setEnabled(enabled);
+        prijaveBtn.setEnabled(enabled);
     }
 
     public void init() {
@@ -80,7 +83,7 @@ public class MainForm {
 
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        frame.setSize(200, 100);
+        frame.pack();
 
         healthCheckHandler();
     }
