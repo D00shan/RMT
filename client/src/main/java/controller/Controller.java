@@ -1,6 +1,6 @@
 package controller;
 
-import common.domain.Trka;
+import common.dto.TrkaDTO;
 import common.exceptions.ConnectionException;
 import common.net.Method;
 import common.net.Request;
@@ -60,12 +60,12 @@ public enum Controller {
         return (String) res.getBody();
     }
 
-    public List<Trka> getTrke() throws IOException, ConnectionException {
+    public List<TrkaDTO> getTrke() throws ConnectionException {
         Response res = sendRequest(Method.GET_TRKE, null);
 
         if(!res.isValid())
             throw new RuntimeException(res.getException());
 
-        return (List<Trka>) res.getBody();
+        return (List<TrkaDTO>) res.getBody();
     }
 }

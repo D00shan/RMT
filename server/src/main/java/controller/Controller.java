@@ -1,6 +1,6 @@
 package controller;
 
-import common.domain.Trka;
+import common.dto.TrkaDTO;
 import common.net.Request;
 import common.net.Response;
 import db.DatabaseBroker;
@@ -17,9 +17,7 @@ public enum Controller {
     }
 
     public Response getTrke() throws Exception {
-        var trke = dbbr.executeTransaction(() -> {
-            return dbbr.getAllTrka();
-        });
+        List<TrkaDTO> trke = dbbr.executeTransaction(dbbr::getAllTrka);
 
         return new Response((Serializable) trke);
     }

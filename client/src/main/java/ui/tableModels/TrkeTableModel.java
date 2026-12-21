@@ -1,14 +1,14 @@
 package ui.tableModels;
 
-import common.domain.Trka;
+import common.dto.TrkaDTO;
 
 import javax.swing.table.AbstractTableModel;
 import java.util.List;
 
 public class TrkeTableModel extends AbstractTableModel {
-    private List<Trka> trke;
+    private List<TrkaDTO> trke;
 
-    public TrkeTableModel(List<Trka> trke) {
+    public TrkeTableModel(List<TrkaDTO> trke) {
         this.trke = trke;
     }
 
@@ -19,17 +19,19 @@ public class TrkeTableModel extends AbstractTableModel {
 
     @Override
     public int getColumnCount() {
-        return 2;
+        return 3;
     }
 
     @Override
     public Object getValueAt(int i, int j) {
-        Trka trka = trke.get(i);
+        TrkaDTO dto = trke.get(i);
 
         if(j == 0) {
-            return trka.getNaziv();
+            return dto.trka().getNaziv();
+        } else if(j == 1) {
+            return dto.trka().getMaxMesta();
         } else {
-            return trka.getMaxMesta();
+            return dto.brojSlobodnihMesta();
         }
     }
 
@@ -37,8 +39,10 @@ public class TrkeTableModel extends AbstractTableModel {
     public String getColumnName(int column) {
         if(column == 0) {
             return "Naziv";
-        } else {
+        } else if(column == 1) {
             return "Kapacitet";
+        } else {
+            return "Slobodna mesta";
         }
     }
 }

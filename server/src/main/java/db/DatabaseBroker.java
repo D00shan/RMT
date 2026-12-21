@@ -1,6 +1,7 @@
 package db;
 
 import common.domain.Trka;
+import common.dto.TrkaDTO;
 import org.sqlite.SQLiteConfig;
 
 import java.io.FileNotFoundException;
@@ -95,9 +96,15 @@ public enum DatabaseBroker {
         return result;
     }
 
-    public List<Trka> getAllTrka() throws SQLException {
-        String query = "SELECT * FROM Trka;";
-        List<Trka> trke = new ArrayList<>();
+    public List<TrkaDTO> getAllTrka() throws SQLException {
+        String query = """
+                SELECT t.trka_id, t.naziv, t.vreme_odrzavanja, t.max_mesta,
+                       t.max_mesta - COUNT(p.prijava_id) AS slobodna_mesta
+                FROM Trka t
+                LEFT JOIN Prijava p ON p.trka_id = t.trka_id
+                GROUP BY t.trka_id, t.naziv, t.vreme_odrzavanja, t.max_mesta
+                """;
+        List<TrkaDTO> trke = new ArrayList<>();
 
 
         try(var statement = conn.createStatement();
@@ -106,7 +113,7 @@ public enum DatabaseBroker {
             while (rs.next()) {
                 Trka trka = new Trka(rs.getInt("max_mesta"), LocalDateTime.parse(rs.getString("vreme_odrzavanja")), rs.getString("naziv"), rs.getLong("trka_id"));
 
-                trke.add(trka);
+                trke.add(new TrkaDTO(trka, rs.getInt("slobodna_mesta")));
             }
 
         }
