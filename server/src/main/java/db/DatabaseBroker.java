@@ -1,5 +1,9 @@
 package db;
 
+import common.domain.AnonimnaPrijava;
+import common.domain.Gradjanin;
+import common.domain.JMBG;
+import java.time.LocalDate;
 import common.domain.Trka;
 import common.dto.TrkaDTO;
 import org.sqlite.SQLiteConfig;
@@ -119,5 +123,71 @@ public enum DatabaseBroker {
         }
 
         return trke;
+    }
+
+    public Gradjanin getGradjanin(JMBG jmbg) throws SQLException {
+        try (var stmt = conn.prepareStatement("SELECT ime, prezime FROM Gradjanin WHERE jmbg = ?")) {
+            stmt.setString(1, jmbg.toString());
+            try (var rs = stmt.executeQuery()) {
+                if (!rs.next()) return null;
+                return new Gradjanin(jmbg, rs.getString("ime"), rs.getString("prezime"));
+            }
+        }
+    }
+
+    public boolean imaPrijavu(JMBG jmbg, LocalDate datum) throws SQLException {
+        String query = """
+                SELECT 1 FROM Prijava p
+                JOIN Trka t ON t.trka_id = p.trka_id
+                LEFT JOIN AnonimnaPrijava a ON a.prijava_id = p.prijava_id
+                LEFT JOIN RegistrovanaPrijava r ON r.prijava_id = p.prijava_id
+                LEFT JOIN Korisnik k ON k.korisnik_id = r.korisnik_id
+                WHERE date(t.vreme_odrzavanja) = ? AND (a.jmbg = ? OR k.jmbg = ?)
+                LIMIT 1
+                """;
+        try (var stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, datum.toString());
+            stmt.setString(2, jmbg.toString());
+            stmt.setString(3, jmbg.toString());
+            try (var rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public int getSledeciStartniBroj(long trkaID) throws SQLException {
+        String query = "SELECT COALESCE(MAX(startni_broj), 0) + 1 FROM Prijava WHERE trka_id = ?";
+        try (var stmt = conn.prepareStatement(query)) {
+            stmt.setLong(1, trkaID);
+            try (var rs = stmt.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    public void insertAnonimnaPrijava(AnonimnaPrijava prijava) throws SQLException {
+        String query = """
+                INSERT INTO Prijava (startni_broj, velicina_majice, datum_prijave, trka_id)
+                VALUES (?, ?, ?, ?) RETURNING prijava_id
+                """;
+        try (var stmt = conn.prepareStatement(query)) {
+            stmt.setInt(1, prijava.getStartniBroj());
+            stmt.setString(2, prijava.getVelicinaMajice().name());
+            stmt.setString(3, prijava.getDatumPrijave().toString());
+            stmt.setLong(4, prijava.getTrka().getTrkaID());
+            try (var rs = stmt.executeQuery()) {
+                rs.next();
+                prijava.setPrijavaID(rs.getLong(1));
+            }
+        }
+
+        String anonimna = "INSERT INTO AnonimnaPrijava (prijava_id, email, jmbg) VALUES (?, ?, ?)";
+        try (var stmt = conn.prepareStatement(anonimna)) {
+            stmt.setLong(1, prijava.getPrijavaID());
+            stmt.setString(2, prijava.getEmail().toString());
+            stmt.setString(3, prijava.getGradjanin().getJmbg().toString());
+            stmt.executeUpdate();
+        }
     }
 }

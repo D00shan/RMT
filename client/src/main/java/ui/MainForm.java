@@ -6,13 +6,13 @@ import controller.Controller;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 public class MainForm {
     private JPanel mainPanel;
     private JButton trkeBtn;
+    private JButton prijavaBtn;
     private JFrame parent;
 
     public MainForm() {
@@ -20,7 +20,8 @@ public class MainForm {
     }
 
     private void initComponents() {
-        trkeBtn.addActionListener(this::trkeHandler);
+        trkeBtn.addActionListener(e -> prikaziTrke(false));
+        prijavaBtn.addActionListener(e -> prikaziTrke(true));
     }
 
     private void healthCheckHandler() {
@@ -34,7 +35,7 @@ public class MainForm {
         }
     }
 
-    private void trkeHandler(ActionEvent actionEvent) {
+    private void prikaziTrke(boolean prijava) {
         setButtonsEnabled(false);
 
         new SwingWorker<List<TrkaDTO>, Void>() {
@@ -46,7 +47,11 @@ public class MainForm {
             @Override
             protected void done() {
                 try {
-                    new TrkeForm(parent, get()).init();
+                    List<TrkaDTO> trke = get();
+                    if (prijava)
+                        new PrijavaForm(parent, trke).init();
+                    else
+                        new TrkeForm(parent, trke).init();
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException e) {
@@ -67,6 +72,7 @@ public class MainForm {
 
     private void setButtonsEnabled(boolean enabled) {
         trkeBtn.setEnabled(enabled);
+        prijavaBtn.setEnabled(enabled);
     }
 
     public void init() {
@@ -80,7 +86,7 @@ public class MainForm {
 
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        frame.setSize(200, 100);
+        frame.pack();
 
         healthCheckHandler();
     }
