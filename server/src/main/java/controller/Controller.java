@@ -106,7 +106,7 @@ public enum Controller {
         }
 
         String username = korisnik.getUsername().strip();
-        String passwordHash = hashPassword(korisnik.getPassword());
+        String password = korisnik.getPassword();
         try {
             dbbr.executeTransaction(() -> {
                 Gradjanin gradjanin = dbbr.getGradjanin(jmbg);
@@ -119,24 +119,13 @@ public enum Controller {
                 if (dbbr.postojiKorisnik(jmbg))
                     throw new IllegalArgumentException("Korisnik sa ovim JMBG-om je već registrovan.");
 
-                dbbr.insertKorisnik(new Korisnik(null, username, passwordHash, email, gradjanin));
+                dbbr.insertKorisnik(new Korisnik(null, username, password, email, gradjanin));
                 return null;
             });
             return new Response("Uspešno ste se registrovali.");
         } catch (IllegalArgumentException e) {
             return new Response(e);
         }
-    }
-
-    private String hashPassword(String password) throws GeneralSecurityException {
-        byte[] salt = new byte[16];
-        new SecureRandom().nextBytes(salt);
-        int iterations = 600_000;
-        var spec = new PBEKeySpec(password.toCharArray(), salt, iterations, 256);
-        var factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-        byte[] hash = factory.generateSecret(spec).getEncoded();
-        var encoder = Base64.getEncoder();
-        return iterations + "$" + encoder.encodeToString(salt) + "$" + encoder.encodeToString(hash);
     }
 
     public Response getPrijave(Request req) throws Exception {
