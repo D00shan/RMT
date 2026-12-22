@@ -98,27 +98,30 @@ public enum DatabaseBroker {
     }
 
     public List<TrkaDTO> getAllTrka() throws SQLException {
+        return getAllTrka(null);
+    }
+
+    public List<TrkaDTO> getAllTrka(Long izuzetaPrijavaID) throws SQLException {
         String query = """
                 SELECT t.trka_id, t.naziv, t.vreme_odrzavanja, t.max_mesta,
                        t.max_mesta - COUNT(p.prijava_id) FILTER (WHERE r.start_paket IS NOT 'VIP') AS slobodna_mesta,
                        5 - COUNT(*) FILTER (WHERE r.start_paket = 'VIP') AS slobodna_vip_mesta
                 FROM Trka t
-                LEFT JOIN Prijava p ON p.trka_id = t.trka_id
+                LEFT JOIN Prijava p ON p.trka_id = t.trka_id AND p.prijava_id IS NOT ?
                 LEFT JOIN RegistrovanaPrijava r ON r.prijava_id = p.prijava_id
                 GROUP BY t.trka_id, t.naziv, t.vreme_odrzavanja, t.max_mesta
                 """;
         List<TrkaDTO> trke = new ArrayList<>();
 
-
-        try(var statement = conn.createStatement();
-            var rs = statement.executeQuery(query)) {
-
-            while (rs.next()) {
-                Trka trka = new Trka(rs.getInt("max_mesta"), LocalDateTime.parse(rs.getString("vreme_odrzavanja")), rs.getString("naziv"), rs.getLong("trka_id"));
-
-                trke.add(new TrkaDTO(trka, rs.getInt("slobodna_mesta"), rs.getInt("slobodna_vip_mesta")));
+        try (var statement = conn.prepareStatement(query)) {
+            statement.setObject(1, izuzetaPrijavaID);
+            try (var rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    Trka trka = new Trka(rs.getInt("max_mesta"), LocalDateTime.parse(rs.getString("vreme_odrzavanja")),
+                            rs.getString("naziv"), rs.getLong("trka_id"));
+                    trke.add(new TrkaDTO(trka, rs.getInt("slobodna_mesta"), rs.getInt("slobodna_vip_mesta")));
+                }
             }
-
         }
 
         return trke;
@@ -184,7 +187,7 @@ public enum DatabaseBroker {
         }
     }
 
-    public boolean imaPrijavu(JMBG jmbg, LocalDate datum) throws SQLException {
+    public boolean imaPrijavu(JMBG jmbg, LocalDate datum, Long izuzetaPrijavaID) throws SQLException {
         String query = """
                 SELECT 1 FROM Prijava p
                 JOIN Trka t ON t.trka_id = p.trka_id
@@ -192,12 +195,14 @@ public enum DatabaseBroker {
                 LEFT JOIN RegistrovanaPrijava r ON r.prijava_id = p.prijava_id
                 LEFT JOIN Korisnik k ON k.korisnik_id = r.korisnik_id
                 WHERE date(t.vreme_odrzavanja) = ? AND (a.jmbg = ? OR k.jmbg = ?)
+                AND p.prijava_id IS NOT ?
                 LIMIT 1
                 """;
         try (var stmt = conn.prepareStatement(query)) {
             stmt.setString(1, datum.toString());
             stmt.setString(2, jmbg.toString());
             stmt.setString(3, jmbg.toString());
+            stmt.setObject(4, izuzetaPrijavaID);
             try (var rs = stmt.executeQuery()) {
                 return rs.next();
             }
@@ -252,6 +257,24 @@ public enum DatabaseBroker {
             stmt.setLong(1, prijava.getPrijavaID());
             stmt.setString(2, prijava.getStartPaket().name());
             stmt.setLong(3, prijava.getKorisnik().getKorisnikID());
+            stmt.executeUpdate();
+        }
+    }
+
+    public void updateRegistrovanaPrijava(RegistrovanaPrijava prijava) throws SQLException {
+        String query = "UPDATE Prijava SET trka_id = ?, startni_broj = ?, velicina_majice = ? WHERE prijava_id = ?";
+        try (var stmt = conn.prepareStatement(query)) {
+            stmt.setLong(1, prijava.getTrka().getTrkaID());
+            stmt.setInt(2, prijava.getStartniBroj());
+            stmt.setString(3, prijava.getVelicinaMajice().name());
+            stmt.setLong(4, prijava.getPrijavaID());
+            stmt.executeUpdate();
+        }
+
+        String paket = "UPDATE RegistrovanaPrijava SET start_paket = ? WHERE prijava_id = ?";
+        try (var stmt = conn.prepareStatement(paket)) {
+            stmt.setString(1, prijava.getStartPaket().name());
+            stmt.setLong(2, prijava.getPrijavaID());
             stmt.executeUpdate();
         }
     }

@@ -2,6 +2,7 @@ package controller;
 
 import common.domain.Korisnik;
 import common.domain.Prijava;
+import common.dto.IzmenaPrijaveDTO;
 import common.dto.LoginDTO;
 import common.dto.NovaPrijavaDTO;
 import common.dto.PretragaPrijavaDTO;
@@ -82,6 +83,16 @@ public enum Controller {
             throw new RuntimeException(res.getException());
 
         return (Prijava) res.getBody();
+    }
+
+    public String putPrijava(IzmenaPrijaveDTO prijava) throws ConnectionException {
+        Response res = sendRequest(Method.PUT_PRIJAVA, prijava);
+        if (res.getException() instanceof IllegalArgumentException e)
+            throw e;
+        if (!res.isValid())
+            throw new RuntimeException(res.getException());
+
+        return (String) res.getBody();
     }
 
     public Korisnik login(LoginDTO data) throws ConnectionException {

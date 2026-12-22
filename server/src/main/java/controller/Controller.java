@@ -1,6 +1,7 @@
 package controller;
 
 import common.domain.*;
+import common.dto.IzmenaPrijaveDTO;
 import common.dto.LoginDTO;
 import common.dto.NovaPrijavaDTO;
 import common.dto.PretragaPrijavaDTO;
@@ -10,6 +11,7 @@ import common.net.Response;
 import db.DatabaseBroker;
 
 import java.io.Serializable;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -67,18 +69,8 @@ public enum Controller {
                         throw new IllegalArgumentException("Ime, prezime i JMBG ne odgovaraju podacima iz baze građana.");
                 }
 
-                TrkaDTO izabrana = dbbr.getAllTrka().stream()
-                        .filter(t -> t.trka().getTrkaID() == data.trkaID())
-                        .findFirst().orElseThrow(() -> new IllegalArgumentException("Trka ne postoji."));
-                Trka trka = izabrana.trka();
                 LocalDateTime sada = LocalDateTime.now();
-                if (!trka.isPrijavaOtvorena(sada))
-                    throw new IllegalArgumentException("Rok za prijavu je istekao.");
-                if (!izabrana.imaMesta(data.startPaket()))
-                    throw new IllegalArgumentException("Nema slobodnih mesta za izabrani startni paket.");
-                if (dbbr.imaPrijavu(jmbg, trka.getVremeOdrzavanja().toLocalDate()))
-                    throw new IllegalArgumentException("Već ste prijavljeni za trku tog dana.");
-
+                Trka trka = proveriTrku(data.trkaID(), data.startPaket(), jmbg, sada, null);
                 int startniBroj = dbbr.getSledeciStartniBroj(data.trkaID());
                 if (korisnik != null) {
                     var prijava = new RegistrovanaPrijava(null, startniBroj, data.velicinaMajice(),
@@ -93,6 +85,56 @@ public enum Controller {
                 return prijava;
             });
             return new Response(potvrda);
+        } catch (IllegalArgumentException e) {
+            return new Response(e);
+        }
+    }
+
+    private Trka proveriTrku(long trkaID, StartPaket paket, JMBG jmbg, LocalDateTime sada,
+                             Long izuzetaPrijavaID) throws SQLException {
+        TrkaDTO izabrana = dbbr.getAllTrka(izuzetaPrijavaID).stream()
+                .filter(t -> t.trka().getTrkaID() == trkaID)
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Trka ne postoji."));
+        Trka trka = izabrana.trka();
+        if (!trka.isPrijavaOtvorena(sada))
+            throw new IllegalArgumentException("Rok za prijavu na izabranu trku je istekao.");
+        if (!izabrana.imaMesta(paket))
+            throw new IllegalArgumentException("Nema slobodnih mesta za izabrani startni paket.");
+        if (dbbr.imaPrijavu(jmbg, trka.getVremeOdrzavanja().toLocalDate(), izuzetaPrijavaID))
+            throw new IllegalArgumentException("Već ste prijavljeni za trku tog dana.");
+        return trka;
+    }
+
+    public Response putPrijava(Request req, Korisnik korisnik) throws Exception {
+        if (korisnik == null)
+            return new Response(new IllegalArgumentException("Morate biti prijavljeni da biste izmenili prijavu."));
+        if (!(req.getBody() instanceof IzmenaPrijaveDTO data)
+                || data.velicinaMajice() == null || data.startPaket() == null)
+            return new Response(new IllegalArgumentException("Izaberite trku, veličinu majice i startni paket."));
+
+        try {
+            dbbr.executeTransaction(() -> {
+                JMBG jmbg = korisnik.getGradjanin().getJmbg();
+                RegistrovanaPrijava prijava = dbbr.getPrijave(jmbg, korisnik.getEmail()).stream()
+                        .filter(p -> p.getPrijavaID() == data.prijavaID() && p instanceof RegistrovanaPrijava)
+                        .map(RegistrovanaPrijava.class::cast)
+                        .filter(p -> p.getKorisnik().getKorisnikID().equals(korisnik.getKorisnikID()))
+                        .findFirst().orElseThrow(() -> new IllegalArgumentException("Prijava nije dostupna za izmenu."));
+
+                LocalDateTime sada = LocalDateTime.now();
+                if (prijava.getStatus(sada) != StatusPrijave.U_OBRADI)
+                    throw new IllegalArgumentException("Rok za izmenu prijave je istekao.");
+
+                Trka trka = proveriTrku(data.trkaID(), data.startPaket(), jmbg, sada, data.prijavaID());
+                if (prijava.getTrka().getTrkaID() != data.trkaID())
+                    prijava.setStartniBroj(dbbr.getSledeciStartniBroj(data.trkaID()));
+                prijava.setTrka(trka);
+                prijava.setVelicinaMajice(data.velicinaMajice());
+                prijava.setStartPaket(data.startPaket());
+                dbbr.updateRegistrovanaPrijava(prijava);
+                return null;
+            });
+            return new Response("Prijava je uspešno izmenjena.");
         } catch (IllegalArgumentException e) {
             return new Response(e);
         }
