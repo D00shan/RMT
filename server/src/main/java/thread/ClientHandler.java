@@ -26,14 +26,14 @@ public class ClientHandler implements Runnable {
                 case HEALTHCHECK -> Controller.INSTANCE.healthcheck(req);
                 case GET_PRIJAVE -> Controller.INSTANCE.getPrijave(req);
                 case GET_TRKE -> Controller.INSTANCE.getTrke();
-                case POST_PRIJAVA -> Controller.INSTANCE.postPrijava(req);
+                case POST_PRIJAVA -> Controller.INSTANCE.postPrijava(req, korisnik);
                 case LOGIN -> {
                     if (korisnik != null)
                         yield new Response(new IllegalArgumentException("Već ste prijavljeni."));
 
                     try {
                         korisnik = Controller.INSTANCE.login(req);
-                        yield new Response(korisnik.getUsername());
+                        yield new Response(korisnik);
                     } catch (IllegalArgumentException e) {
                         yield new Response(e);
                     }

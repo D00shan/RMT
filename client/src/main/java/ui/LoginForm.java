@@ -1,5 +1,6 @@
 package ui;
 
+import common.domain.Korisnik;
 import common.dto.LoginDTO;
 import common.exceptions.ConnectionException;
 import controller.Controller;
@@ -16,9 +17,9 @@ public class LoginForm {
     private JButton loginBtn;
     private JDialog parent;
     private JFrame owner;
-    private Consumer<String> onSuccess;
+    private Consumer<Korisnik> onSuccess;
 
-    public LoginForm(JFrame owner, Consumer<String> onSuccess) {
+    public LoginForm(JFrame owner, Consumer<Korisnik> onSuccess) {
         this.owner = owner;
         this.onSuccess = onSuccess;
         loginBtn.addActionListener(e -> prijaviSe());
@@ -48,7 +49,7 @@ public class LoginForm {
         new LoginWorker(new LoginDTO(username, password)).execute();
     }
 
-    private class LoginWorker extends SwingWorker<String, Void> {
+    private class LoginWorker extends SwingWorker<Korisnik, Void> {
         private final LoginDTO data;
 
         private LoginWorker(LoginDTO data) {
@@ -56,7 +57,7 @@ public class LoginForm {
         }
 
         @Override
-        protected String doInBackground() throws ConnectionException {
+        protected Korisnik doInBackground() throws ConnectionException {
             return Controller.INSTANCE.login(data);
         }
 

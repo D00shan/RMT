@@ -1,9 +1,10 @@
 package ui;
 
-import common.domain.AnonimnaPrijava;
 import common.domain.Email;
 import common.domain.Gradjanin;
 import common.domain.JMBG;
+import common.domain.Korisnik;
+import common.domain.Prijava;
 import common.domain.Trka;
 import common.domain.Velicina;
 import common.dto.NovaPrijavaDTO;
@@ -36,8 +37,21 @@ public class PrijavaForm {
     private final JDialog parent;
     private final List<Trka> trke = new ArrayList<>();
 
-    public PrijavaForm(JFrame owner, List<TrkaDTO> podaci) {
+    public PrijavaForm(JFrame owner, List<TrkaDTO> podaci, Korisnik korisnik) {
         parent = new JDialog(owner, "Prijava na trku", true);
+        if (korisnik != null) {
+            Gradjanin gradjanin = korisnik.getGradjanin();
+            imeField.setText(gradjanin.getIme());
+            prezimeField.setText(gradjanin.getPrezime());
+            jmbgField.setText(gradjanin.getJmbg().toString());
+            emailField.setText(korisnik.getEmail().toString());
+
+            imeField.setEnabled(false);
+            prezimeField.setEnabled(false);
+            jmbgField.setEnabled(false);
+            emailField.setEnabled(false);
+        }
+
         LocalDateTime sada = LocalDateTime.now();
         for (TrkaDTO dto : podaci) {
             Trka trka = dto.trka();
@@ -87,9 +101,9 @@ public class PrijavaForm {
 
         prijavaBtn.setEnabled(false);
         parent.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        new SwingWorker<AnonimnaPrijava, Void>() {
+        new SwingWorker<Prijava, Void>() {
             @Override
-            protected AnonimnaPrijava doInBackground() throws ConnectionException {
+            protected Prijava doInBackground() throws ConnectionException {
                 return Controller.INSTANCE.postPrijava(prijava);
             }
 
@@ -118,7 +132,7 @@ public class PrijavaForm {
         }.execute();
     }
 
-    private void ponudiPotvrdu(AnonimnaPrijava p) {
+    private void ponudiPotvrdu(Prijava p) {
         int izbor = JOptionPane.showConfirmDialog(parent,
                 "Uspešno ste prijavljeni. Vaš startni broj je " + p.getStartniBroj()
                         + ".\nŽelite li da preuzmete potvrdu?", "Prijava", JOptionPane.YES_NO_OPTION);

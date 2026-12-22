@@ -1,5 +1,6 @@
 package ui;
 
+import common.domain.Korisnik;
 import common.dto.TrkaDTO;
 import common.exceptions.ConnectionException;
 import controller.Controller;
@@ -19,6 +20,7 @@ public class MainForm {
     private JButton loginBtn;
     private JLabel usernameLabel;
     private JFrame parent;
+    private Korisnik korisnik;
 
     public MainForm() {
         initComponents();
@@ -26,16 +28,17 @@ public class MainForm {
 
     private void initComponents() {
         trkeBtn.addActionListener(e -> ucitajTrke(trke -> new TrkeForm(parent, trke).init()));
-        prijavaBtn.addActionListener(e -> ucitajTrke(trke -> new PrijavaForm(parent, trke).init()));
+        prijavaBtn.addActionListener(e -> ucitajTrke(trke -> new PrijavaForm(parent, trke, korisnik).init()));
         prijaveBtn.addActionListener(e -> new PrijaveForm(parent).init());
         registracijaBtn.addActionListener(e -> new RegistracijaForm(parent).init());
         loginBtn.addActionListener(e -> new LoginForm(parent, this::prikaziKorisnika).init());
     }
 
-    private void prikaziKorisnika(String username) {
+    private void prikaziKorisnika(Korisnik korisnik) {
+        this.korisnik = korisnik;
         loginBtn.setVisible(false);
         registracijaBtn.setVisible(false);
-        usernameLabel.setText("Prijavljeni korisnik: " + username);
+        usernameLabel.setText("Prijavljeni korisnik: " + korisnik.getUsername());
         usernameLabel.setVisible(true);
         parent.pack();
     }

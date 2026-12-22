@@ -28,32 +28,40 @@ public enum Controller {
         return new Response((Serializable) trke);
     }
 
-    public Response postPrijava(Request req) throws Exception {
-        if (!(req.getBody() instanceof NovaPrijavaDTO data) || data.gradjanin() == null)
+    public Response postPrijava(Request req, Korisnik korisnik) throws Exception {
+        if (!(req.getBody() instanceof NovaPrijavaDTO data) || (korisnik == null && data.gradjanin() == null))
             return new Response(new IllegalArgumentException("Nedostaju podaci o građaninu."));
 
-        Gradjanin uneti = data.gradjanin();
+        Gradjanin uneti = korisnik == null ? data.gradjanin() : korisnik.getGradjanin();
         if (uneti.getIme() == null || uneti.getPrezime() == null || uneti.getIme().isBlank()
                 || uneti.getPrezime().isBlank() || data.velicinaMajice() == null)
             return new Response(new IllegalArgumentException("Unesite ime i prezime i izaberite veličinu majice."));
 
-        String broj = uneti.getJmbg() == null ? null : uneti.getJmbg().toString();
-        String adresa = data.email() == null ? null : data.email().toString();
         JMBG jmbg;
         Email email;
-        try {
-            jmbg = new JMBG(broj == null ? "" : broj.strip());
-            email = new Email(adresa == null ? "" : adresa.strip());
-        } catch (IllegalArgumentException e) {
-            return new Response(new IllegalArgumentException("Neispravan format JMBG-a ili e-mail adrese."));
+        if (korisnik == null) {
+            String broj = uneti.getJmbg() == null ? null : uneti.getJmbg().toString();
+            String adresa = data.email() == null ? null : data.email().toString();
+            try {
+                jmbg = new JMBG(broj == null ? "" : broj.strip());
+                email = new Email(adresa == null ? "" : adresa.strip());
+            } catch (IllegalArgumentException e) {
+                return new Response(new IllegalArgumentException("Neispravan format JMBG-a ili e-mail adrese."));
+            }
+        } else {
+            jmbg = uneti.getJmbg();
+            email = korisnik.getEmail();
         }
 
         try {
-            AnonimnaPrijava potvrda = dbbr.executeTransaction(() -> {
-                Gradjanin gradjanin = dbbr.getGradjanin(jmbg);
-                if (gradjanin == null || !gradjanin.getIme().equalsIgnoreCase(uneti.getIme().strip())
-                        || !gradjanin.getPrezime().equalsIgnoreCase(uneti.getPrezime().strip()))
-                    throw new IllegalArgumentException("Ime, prezime i JMBG ne odgovaraju podacima iz baze građana.");
+            Prijava potvrda = dbbr.executeTransaction(() -> {
+                Gradjanin gradjanin = uneti;
+                if (korisnik == null) {
+                    gradjanin = dbbr.getGradjanin(jmbg);
+                    if (gradjanin == null || !gradjanin.getIme().equalsIgnoreCase(uneti.getIme().strip())
+                            || !gradjanin.getPrezime().equalsIgnoreCase(uneti.getPrezime().strip()))
+                        throw new IllegalArgumentException("Ime, prezime i JMBG ne odgovaraju podacima iz baze građana.");
+                }
 
                 TrkaDTO izabrana = dbbr.getAllTrka().stream()
                         .filter(t -> t.trka().getTrkaID() == data.trkaID())
@@ -67,7 +75,15 @@ public enum Controller {
                 if (dbbr.imaPrijavu(jmbg, trka.getVremeOdrzavanja().toLocalDate()))
                     throw new IllegalArgumentException("Već ste prijavljeni za trku tog dana.");
 
-                var prijava = new AnonimnaPrijava(null, dbbr.getSledeciStartniBroj(data.trkaID()),
+                int startniBroj = dbbr.getSledeciStartniBroj(data.trkaID());
+                if (korisnik != null) {
+                    var prijava = new RegistrovanaPrijava(null, startniBroj, data.velicinaMajice(),
+                            sada, trka, StartPaket.OBICAN, korisnik);
+                    dbbr.insertRegistrovanaPrijava(prijava);
+                    return prijava;
+                }
+
+                var prijava = new AnonimnaPrijava(null, startniBroj,
                         data.velicinaMajice(), sada, trka, email, gradjanin);
                 dbbr.insertAnonimnaPrijava(prijava);
                 return prijava;

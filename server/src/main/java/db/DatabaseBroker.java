@@ -214,7 +214,7 @@ public enum DatabaseBroker {
         }
     }
 
-    public void insertAnonimnaPrijava(AnonimnaPrijava prijava) throws SQLException {
+    private void insertPrijava(Prijava prijava) throws SQLException {
         String query = """
                 INSERT INTO Prijava (startni_broj, velicina_majice, datum_prijave, trka_id)
                 VALUES (?, ?, ?, ?) RETURNING prijava_id
@@ -229,12 +229,28 @@ public enum DatabaseBroker {
                 prijava.setPrijavaID(rs.getLong(1));
             }
         }
+    }
+
+    public void insertAnonimnaPrijava(AnonimnaPrijava prijava) throws SQLException {
+        insertPrijava(prijava);
 
         String anonimna = "INSERT INTO AnonimnaPrijava (prijava_id, email, jmbg) VALUES (?, ?, ?)";
         try (var stmt = conn.prepareStatement(anonimna)) {
             stmt.setLong(1, prijava.getPrijavaID());
             stmt.setString(2, prijava.getEmail().toString());
             stmt.setString(3, prijava.getGradjanin().getJmbg().toString());
+            stmt.executeUpdate();
+        }
+    }
+
+    public void insertRegistrovanaPrijava(RegistrovanaPrijava prijava) throws SQLException {
+        insertPrijava(prijava);
+
+        String query = "INSERT INTO RegistrovanaPrijava (prijava_id, start_paket, korisnik_id) VALUES (?, ?, ?)";
+        try (var stmt = conn.prepareStatement(query)) {
+            stmt.setLong(1, prijava.getPrijavaID());
+            stmt.setString(2, prijava.getStartPaket().name());
+            stmt.setLong(3, prijava.getKorisnik().getKorisnikID());
             stmt.executeUpdate();
         }
     }
