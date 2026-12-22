@@ -14,12 +14,14 @@ import ui.tableModels.PrijaveTableModel;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableCellEditor;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 
 public class PrijaveForm {
@@ -81,6 +83,15 @@ public class PrijaveForm {
         });
         if (korisnik == null) return;
 
+        var otkazivanje = table.getColumnModel().getColumn(model.getColumnCount() - 1);
+        JButton dugme = new JButton("Otkaži");
+        table.setRowHeight(dugme.getPreferredSize().height);
+        otkazivanje.setCellRenderer((t, value, selected, focus, row, column) -> {
+            dugme.setEnabled(t.isEnabled() && model.mozeDaSeOtkaze(row));
+            return dugme;
+        });
+        otkazivanje.setCellEditor(new OtkaziEditor());
+
         table.getColumnModel().getColumn(3).setCellEditor(new DefaultCellEditor(new JComboBox<>(Velicina.values())));
         JComboBox<Trka> izbor = new JComboBox<>();
         izbor.setRenderer(new DefaultListCellRenderer() {
@@ -110,6 +121,29 @@ public class PrijaveForm {
                 return super.getTableCellEditorComponent(table, value, selected, row, column);
             }
         });
+    }
+
+    private class OtkaziEditor extends AbstractCellEditor implements TableCellEditor {
+        private final JButton dugme = new JButton("Otkaži");
+        private int red;
+
+        OtkaziEditor() {
+            dugme.addActionListener(e -> {
+                cancelCellEditing();
+                otkazi(red);
+            });
+        }
+
+        @Override
+        public Component getTableCellEditorComponent(JTable table, Object value, boolean selected, int row, int column) {
+            red = row;
+            return dugme;
+        }
+
+        @Override
+        public Object getCellEditorValue() {
+            return null;
+        }
     }
 
     private void pretrazi() {
@@ -159,11 +193,26 @@ public class PrijaveForm {
         if (!sacuvajBtn.isEnabled()) return;
 
         IzmenaPrijaveDTO izmena = model.getIzmena();
+        izvrsiZahtev(() -> Controller.INSTANCE.putPrijava(izmena), "Došlo je do greške pri izmeni prijave.");
+    }
+
+    private void otkazi(int red) {
+        if (!table.isEnabled() || !model.mozeDaSeOtkaze(red)) return;
+        Long prijavaID = model.getPrijavaID(red);
+        String pitanje = "Da li ste sigurni da želite da otkažete prijavu za trku " + model.getOriginalnaTrka(red).getNaziv() + "?";
+        if (JOptionPane.showConfirmDialog(parent, pitanje, "Otkazivanje prijave",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+
+        izvrsiZahtev(() -> Controller.INSTANCE.deletePrijava(prijavaID),
+                "Došlo je do greške pri otkazivanju prijave.");
+    }
+
+    private void izvrsiZahtev(Callable<String> zahtev, String poruka) {
         setControlsEnabled(false);
         new SwingWorker<String, Void>() {
             @Override
-            protected String doInBackground() throws ConnectionException {
-                return Controller.INSTANCE.putPrijava(izmena);
+            protected String doInBackground() throws Exception {
+                return zahtev.call();
             }
 
             @Override
@@ -175,7 +224,7 @@ public class PrijaveForm {
                     Thread.currentThread().interrupt();
                     setControlsEnabled(true);
                 } catch (ExecutionException e) {
-                    prikaziGresku(e, "Došlo je do greške pri izmeni prijave.");
+                    prikaziGresku(e, poruka);
                     setControlsEnabled(true);
                 }
             }

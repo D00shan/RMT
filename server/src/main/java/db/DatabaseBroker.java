@@ -279,6 +279,14 @@ public enum DatabaseBroker {
         }
     }
 
+    public void deletePrijava(long prijavaID) throws SQLException {
+        try (var stmt = conn.prepareStatement("DELETE FROM Prijava WHERE prijava_id = ?")) {
+            stmt.setLong(1, prijavaID);
+            if (stmt.executeUpdate() != 1)
+                throw new SQLException("Prijava nije obrisana.");
+        }
+    }
+
     public List<Prijava> getPrijave(JMBG jmbg, Email email) throws SQLException {
         String query = """
                 SELECT p.prijava_id, p.startni_broj, p.velicina_majice, p.datum_prijave,

@@ -95,6 +95,16 @@ public enum Controller {
         return (String) res.getBody();
     }
 
+    public String deletePrijava(Long prijavaID) throws ConnectionException {
+        Response res = sendRequest(Method.DELETE_PRIJAVA, prijavaID);
+        if (res.getException() instanceof IllegalArgumentException e)
+            throw e;
+        if (!res.isValid())
+            throw new RuntimeException(res.getException());
+
+        return (String) res.getBody();
+    }
+
     public Korisnik login(LoginDTO data) throws ConnectionException {
         Response res = sendRequest(Method.LOGIN, data);
         if (res.getException() instanceof IllegalArgumentException e)

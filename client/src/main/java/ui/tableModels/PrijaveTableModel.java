@@ -10,7 +10,7 @@ import java.util.List;
 
 public class PrijaveTableModel extends AbstractTableModel {
     private final List<Prijava> prijave;
-    private final String[] columns = {"Trka", "Vreme starta", "Startni broj", "Veličina majice", "Datum prijave", "Startnina", "Status", "VIP startni paket"};
+    private final String[] columns = {"Trka", "Vreme starta", "Startni broj", "Veličina majice", "Datum prijave", "Startnina", "Status", "VIP startni paket", "Otkaži"};
     private final DateTimeFormatter format = DateTimeFormatter.ofPattern("dd.MM.yyyy. HH:mm");
 
     private final Korisnik korisnik;
@@ -31,6 +31,10 @@ public class PrijaveTableModel extends AbstractTableModel {
                 izmena.getVelicinaMajice(), izmena.getStartPaket());
     }
 
+    public Long getPrijavaID(int red) {
+        return prijave.get(red).getPrijavaID();
+    }
+
     public Trka getOriginalnaTrka(int red) {
         return prijave.get(red).getTrka();
     }
@@ -40,18 +44,26 @@ public class PrijaveTableModel extends AbstractTableModel {
         return column == 7 ? Boolean.class : Object.class;
     }
 
-    @Override
-    public boolean isCellEditable(int i, int j) {
-        return (j == 0 || j == 3 || j == 7) && korisnik != null
-                && (izmena == null || i == izmenjeniRed)
+    private boolean mozeDaSeMenja(int i) {
+        return korisnik != null
                 && prijave.get(i) instanceof RegistrovanaPrijava p
                 && p.getKorisnik().getKorisnikID().equals(korisnik.getKorisnikID())
                 && p.getStatus(LocalDateTime.now()) == StatusPrijave.U_OBRADI;
     }
 
+    public boolean mozeDaSeOtkaze(int i) {
+        return izmena == null && mozeDaSeMenja(i);
+    }
+
+    @Override
+    public boolean isCellEditable(int i, int j) {
+        if (j == 8) return mozeDaSeOtkaze(i);
+        return (j == 0 || j == 3 || j == 7) && (izmena == null || i == izmenjeniRed) && mozeDaSeMenja(i);
+    }
+
     @Override
     public void setValueAt(Object value, int i, int j) {
-        if (value == null || !isCellEditable(i, j)) return;
+        if (j == 8 || value == null || !isCellEditable(i, j)) return;
 
         RegistrovanaPrijava p = (RegistrovanaPrijava) prijave.get(i);
         if (izmena == null) {
@@ -69,7 +81,7 @@ public class PrijaveTableModel extends AbstractTableModel {
             izmena = null;
             izmenjeniRed = -1;
         }
-        fireTableRowsUpdated(i, i);
+        fireTableRowsUpdated(0, getRowCount() - 1);
     }
 
     @Override
@@ -79,7 +91,7 @@ public class PrijaveTableModel extends AbstractTableModel {
 
     @Override
     public int getColumnCount() {
-        return columns.length;
+        return korisnik == null ? columns.length - 1 : columns.length;
     }
 
     @Override
@@ -105,6 +117,7 @@ public class PrijaveTableModel extends AbstractTableModel {
                 case ZAVRSENA -> "Završena";
             };
             case 7 -> prijava instanceof RegistrovanaPrijava r && r.getStartPaket() == StartPaket.VIP;
+            case 8 -> null;
             default -> throw new IndexOutOfBoundsException(j);
         };
     }

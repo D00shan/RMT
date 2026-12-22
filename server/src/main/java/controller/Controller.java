@@ -115,16 +115,8 @@ public enum Controller {
         try {
             dbbr.executeTransaction(() -> {
                 JMBG jmbg = korisnik.getGradjanin().getJmbg();
-                RegistrovanaPrijava prijava = dbbr.getPrijave(jmbg, korisnik.getEmail()).stream()
-                        .filter(p -> p.getPrijavaID() == data.prijavaID() && p instanceof RegistrovanaPrijava)
-                        .map(RegistrovanaPrijava.class::cast)
-                        .filter(p -> p.getKorisnik().getKorisnikID().equals(korisnik.getKorisnikID()))
-                        .findFirst().orElseThrow(() -> new IllegalArgumentException("Prijava nije dostupna za izmenu."));
-
+                RegistrovanaPrijava prijava = proveriPrijavu(data.prijavaID(), korisnik);
                 LocalDateTime sada = LocalDateTime.now();
-                if (prijava.getStatus(sada) != StatusPrijave.U_OBRADI)
-                    throw new IllegalArgumentException("Rok za izmenu prijave je istekao.");
-
                 Trka trka = proveriTrku(data.trkaID(), data.startPaket(), jmbg, sada, data.prijavaID());
                 if (prijava.getTrka().getTrkaID() != data.trkaID())
                     prijava.setStartniBroj(dbbr.getSledeciStartniBroj(data.trkaID()));
@@ -138,6 +130,36 @@ public enum Controller {
         } catch (IllegalArgumentException e) {
             return new Response(e);
         }
+    }
+
+    public Response deletePrijava(Request req, Korisnik korisnik) throws Exception {
+        if (korisnik == null)
+            return new Response(new IllegalArgumentException("Morate biti prijavljeni da biste otkazali prijavu."));
+        if (!(req.getBody() instanceof Long prijavaID) || prijavaID <= 0)
+            return new Response(new IllegalArgumentException("Neispravan ID prijave."));
+
+        try {
+            dbbr.executeTransaction(() -> {
+                proveriPrijavu(prijavaID, korisnik);
+                dbbr.deletePrijava(prijavaID);
+                return null;
+            });
+            return new Response("Prijava je uspešno otkazana.");
+        } catch (IllegalArgumentException e) {
+            return new Response(e);
+        }
+    }
+
+    private RegistrovanaPrijava proveriPrijavu(long prijavaID, Korisnik korisnik) throws SQLException {
+        RegistrovanaPrijava prijava = dbbr.getPrijave(korisnik.getGradjanin().getJmbg(), korisnik.getEmail()).stream()
+                .filter(p -> p.getPrijavaID() == prijavaID && p instanceof RegistrovanaPrijava)
+                .map(RegistrovanaPrijava.class::cast)
+                .filter(p -> p.getKorisnik().getKorisnikID().equals(korisnik.getKorisnikID()))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Prijava nije dostupna."));
+
+        if (prijava.getStatus(LocalDateTime.now()) != StatusPrijave.U_OBRADI)
+            throw new IllegalArgumentException("Rok za izmenu ili otkazivanje prijave je istekao.");
+        return prijava;
     }
 
     public Korisnik login(Request req) throws Exception {
