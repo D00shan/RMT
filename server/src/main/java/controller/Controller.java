@@ -10,13 +10,8 @@ import common.net.Request;
 import common.net.Response;
 import db.DatabaseBroker;
 
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
 import java.io.Serializable;
-import java.security.GeneralSecurityException;
-import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.Base64;
 import java.util.List;
 
 public enum Controller {
