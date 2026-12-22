@@ -19,26 +19,27 @@ public class TrkeTableModel extends AbstractTableModel {
 
     @Override
     public int getColumnCount() {
-        return 2;
+        return 3;
     }
 
     @Override
     public Object getValueAt(int i, int j) {
         TrkaDTO dto = trke.get(i);
-
-        if(j == 0) {
-            return dto.trka().getNaziv();
-        } else {
-            return dto.brojSlobodnihMesta();
-        }
+        return switch (j) {
+            case 0 -> dto.trka().getNaziv();
+            case 1 -> dto.brojSlobodnihMesta();
+            case 2 -> dto.brojSlobodnihVipMesta();
+            default -> throw new IndexOutOfBoundsException(j);
+        };
     }
 
     @Override
     public String getColumnName(int column) {
-        if(column == 0) {
-            return "Naziv";
-        } else {
-            return "Slobodna mesta";
-        }
+        return switch (column) {
+            case 0 -> "Naziv";
+            case 1 -> "Slobodna obična mesta";
+            case 2 -> "Slobodna VIP mesta";
+            default -> throw new IndexOutOfBoundsException(column);
+        };
     }
 }

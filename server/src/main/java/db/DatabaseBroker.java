@@ -100,9 +100,11 @@ public enum DatabaseBroker {
     public List<TrkaDTO> getAllTrka() throws SQLException {
         String query = """
                 SELECT t.trka_id, t.naziv, t.vreme_odrzavanja, t.max_mesta,
-                       t.max_mesta - COUNT(p.prijava_id) AS slobodna_mesta
+                       t.max_mesta - COUNT(p.prijava_id) FILTER (WHERE r.start_paket IS NOT 'VIP') AS slobodna_mesta,
+                       5 - COUNT(*) FILTER (WHERE r.start_paket = 'VIP') AS slobodna_vip_mesta
                 FROM Trka t
                 LEFT JOIN Prijava p ON p.trka_id = t.trka_id
+                LEFT JOIN RegistrovanaPrijava r ON r.prijava_id = p.prijava_id
                 GROUP BY t.trka_id, t.naziv, t.vreme_odrzavanja, t.max_mesta
                 """;
         List<TrkaDTO> trke = new ArrayList<>();
@@ -114,7 +116,7 @@ public enum DatabaseBroker {
             while (rs.next()) {
                 Trka trka = new Trka(rs.getInt("max_mesta"), LocalDateTime.parse(rs.getString("vreme_odrzavanja")), rs.getString("naziv"), rs.getLong("trka_id"));
 
-                trke.add(new TrkaDTO(trka, rs.getInt("slobodna_mesta")));
+                trke.add(new TrkaDTO(trka, rs.getInt("slobodna_mesta"), rs.getInt("slobodna_vip_mesta")));
             }
 
         }

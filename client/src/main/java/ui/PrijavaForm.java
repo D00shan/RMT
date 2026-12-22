@@ -5,6 +5,8 @@ import common.domain.Gradjanin;
 import common.domain.JMBG;
 import common.domain.Korisnik;
 import common.domain.Prijava;
+import common.domain.RegistrovanaPrijava;
+import common.domain.StartPaket;
 import common.domain.Trka;
 import common.domain.Velicina;
 import common.dto.NovaPrijavaDTO;
@@ -33,9 +35,10 @@ public class PrijavaForm {
     private JTextField emailField;
     private JComboBox<String> trkaBox;
     private JComboBox<Velicina> velicinaBox;
+    private JCheckBox vipBox;
     private JButton prijavaBtn;
     private final JDialog parent;
-    private final List<Trka> trke = new ArrayList<>();
+    private final List<TrkaDTO> trke = new ArrayList<>();
 
     public PrijavaForm(JFrame owner, List<TrkaDTO> podaci, Korisnik korisnik) {
         parent = new JDialog(owner, "Prijava na trku", true);
@@ -52,11 +55,13 @@ public class PrijavaForm {
             emailField.setEnabled(false);
         }
 
+        vipBox.setEnabled(korisnik != null);
         LocalDateTime sada = LocalDateTime.now();
         for (TrkaDTO dto : podaci) {
             Trka trka = dto.trka();
-            if (dto.brojSlobodnihMesta() > 0 && trka.isPrijavaOtvorena(sada)) {
-                trke.add(trka);
+            if (trka.isPrijavaOtvorena(sada) && (dto.imaMesta(StartPaket.OBICAN)
+                    || korisnik != null && dto.imaMesta(StartPaket.VIP))) {
+                trke.add(dto);
                 trkaBox.addItem(trka.getNaziv() + " — " + FORMAT.format(trka.getVremeOdrzavanja()));
             }
         }
@@ -87,12 +92,20 @@ public class PrijavaForm {
             return;
         }
 
+        TrkaDTO trka = trke.get(trkaBox.getSelectedIndex());
+        StartPaket paket = vipBox.isSelected() ? StartPaket.VIP : StartPaket.OBICAN;
+        if (!trka.imaMesta(paket)) {
+            JOptionPane.showMessageDialog(parent, "Nema slobodnih mesta za izabrani startni paket.",
+                    "Greška", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
         NovaPrijavaDTO prijava;
         try {
             JMBG jmbg = new JMBG(jmbgField.getText().strip());
             Email email = new Email(emailField.getText().strip());
             Gradjanin gradjanin = new Gradjanin(jmbg, ime, prezime);
-            prijava = new NovaPrijavaDTO(gradjanin, email, trke.get(trkaBox.getSelectedIndex()).getTrkaID(), velicina);
+            prijava = new NovaPrijavaDTO(gradjanin, email, trka.trka().getTrkaID(), velicina, paket);
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(parent, "Neispravan format JMBG-a ili e-mail adrese.",
                     "Greška", JOptionPane.ERROR_MESSAGE);
@@ -155,6 +168,9 @@ public class PrijavaForm {
                 p.getGradjanin().getJmbg(), p.getEmail(), p.getTrka().getNaziv(),
                 FORMAT.format(p.getTrka().getVremeOdrzavanja()), p.getVelicinaMajice(),
                 FORMAT.format(p.getDatumPrijave()), p.getStartnina() ? "Da" : "Ne");
+        if (p instanceof RegistrovanaPrijava r)
+            tekst += "Startni paket: " + (r.getStartPaket() == StartPaket.VIP ? "VIP" : "Običan") + "\n";
+
         try {
             Path downloads = Path.of(System.getProperty("user.home"), "Downloads");
             Files.createDirectories(downloads);

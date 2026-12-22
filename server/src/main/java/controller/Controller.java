@@ -31,6 +31,11 @@ public enum Controller {
         if (!(req.getBody() instanceof NovaPrijavaDTO data) || (korisnik == null && data.gradjanin() == null))
             return new Response(new IllegalArgumentException("Nedostaju podaci o građaninu."));
 
+        if (data.startPaket() == null)
+            return new Response(new IllegalArgumentException("Izaberite startni paket."));
+        if (korisnik == null && data.startPaket() != StartPaket.OBICAN)
+            return new Response(new IllegalArgumentException("Za VIP startni paket morate biti prijavljeni."));
+
         Gradjanin uneti = korisnik == null ? data.gradjanin() : korisnik.getGradjanin();
         if (uneti.getIme() == null || uneti.getPrezime() == null || uneti.getIme().isBlank()
                 || uneti.getPrezime().isBlank() || data.velicinaMajice() == null)
@@ -69,15 +74,15 @@ public enum Controller {
                 LocalDateTime sada = LocalDateTime.now();
                 if (!trka.isPrijavaOtvorena(sada))
                     throw new IllegalArgumentException("Rok za prijavu je istekao.");
-                if (izabrana.brojSlobodnihMesta() <= 0)
-                    throw new IllegalArgumentException("Nema slobodnih mesta.");
+                if (!izabrana.imaMesta(data.startPaket()))
+                    throw new IllegalArgumentException("Nema slobodnih mesta za izabrani startni paket.");
                 if (dbbr.imaPrijavu(jmbg, trka.getVremeOdrzavanja().toLocalDate()))
                     throw new IllegalArgumentException("Već ste prijavljeni za trku tog dana.");
 
                 int startniBroj = dbbr.getSledeciStartniBroj(data.trkaID());
                 if (korisnik != null) {
                     var prijava = new RegistrovanaPrijava(null, startniBroj, data.velicinaMajice(),
-                            sada, trka, StartPaket.OBICAN, korisnik);
+                            sada, trka, data.startPaket(), korisnik);
                     dbbr.insertRegistrovanaPrijava(prijava);
                     return prijava;
                 }
