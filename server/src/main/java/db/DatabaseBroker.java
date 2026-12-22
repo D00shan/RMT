@@ -133,6 +133,27 @@ public enum DatabaseBroker {
         }
     }
 
+    public Korisnik getKorisnik(String username, String password) throws SQLException {
+        String query = """
+                SELECT k.korisnik_id, k.username, k.email, g.jmbg, g.ime, g.prezime
+                FROM Korisnik k
+                JOIN Gradjanin g ON g.jmbg = k.jmbg
+                WHERE k.username = ? AND k.password = ?
+                """;
+        try (var stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, username);
+            stmt.setString(2, password);
+            try (var rs = stmt.executeQuery()) {
+                if (!rs.next()) return null;
+
+                Gradjanin gradjanin = new Gradjanin(new JMBG(rs.getString("jmbg")),
+                        rs.getString("ime"), rs.getString("prezime"));
+                return new Korisnik(rs.getLong("korisnik_id"), rs.getString("username"), null,
+                        new Email(rs.getString("email")), gradjanin);
+            }
+        }
+    }
+
     public boolean postojiUsername(String username) throws SQLException {
         try (var stmt = conn.prepareStatement("SELECT 1 FROM Korisnik WHERE username = ?")) {
             stmt.setString(1, username);

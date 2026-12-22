@@ -16,6 +16,8 @@ public class MainForm {
     private JButton prijavaBtn;
     private JButton prijaveBtn;
     private JButton registracijaBtn;
+    private JButton loginBtn;
+    private JLabel usernameLabel;
     private JFrame parent;
 
     public MainForm() {
@@ -27,6 +29,15 @@ public class MainForm {
         prijavaBtn.addActionListener(e -> ucitajTrke(trke -> new PrijavaForm(parent, trke).init()));
         prijaveBtn.addActionListener(e -> new PrijaveForm(parent).init());
         registracijaBtn.addActionListener(e -> new RegistracijaForm(parent).init());
+        loginBtn.addActionListener(e -> new LoginForm(parent, this::prikaziKorisnika).init());
+    }
+
+    private void prikaziKorisnika(String username) {
+        loginBtn.setVisible(false);
+        registracijaBtn.setVisible(false);
+        usernameLabel.setText("Prijavljeni korisnik: " + username);
+        usernameLabel.setVisible(true);
+        parent.pack();
     }
 
     private void healthCheckHandler() {
@@ -76,6 +87,7 @@ public class MainForm {
         prijavaBtn.setEnabled(enabled);
         prijaveBtn.setEnabled(enabled);
         registracijaBtn.setEnabled(enabled);
+        loginBtn.setEnabled(enabled);
     }
 
     public void init() {

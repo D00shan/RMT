@@ -1,6 +1,7 @@
 package controller;
 
 import common.domain.*;
+import common.dto.LoginDTO;
 import common.dto.NovaPrijavaDTO;
 import common.dto.PretragaPrijavaDTO;
 import common.dto.PrijavaDTO;
@@ -80,6 +81,20 @@ public enum Controller {
         } catch (IllegalArgumentException e) {
             return new Response(e);
         }
+    }
+
+    public Korisnik login(Request req) throws Exception {
+        if (!(req.getBody() instanceof LoginDTO data)
+                || data.username() == null || data.username().isBlank()
+                || data.password() == null || data.password().isBlank())
+            throw new IllegalArgumentException("Popunite sva polja.");
+
+        String username = data.username().strip();
+        Korisnik korisnik = dbbr.executeTransaction(() -> dbbr.getKorisnik(username, data.password()));
+        if (korisnik == null)
+            throw new IllegalArgumentException("Pogrešno korisničko ime ili lozinka.");
+
+        return korisnik;
     }
 
     public Response register(Request req) throws Exception {

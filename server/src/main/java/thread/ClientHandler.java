@@ -27,6 +27,17 @@ public class ClientHandler implements Runnable {
                 case GET_PRIJAVE -> Controller.INSTANCE.getPrijave(req);
                 case GET_TRKE -> Controller.INSTANCE.getTrke();
                 case POST_PRIJAVA -> Controller.INSTANCE.postPrijava(req);
+                case LOGIN -> {
+                    if (korisnik != null)
+                        yield new Response(new IllegalArgumentException("Već ste prijavljeni."));
+
+                    try {
+                        korisnik = Controller.INSTANCE.login(req);
+                        yield new Response(korisnik.getUsername());
+                    } catch (IllegalArgumentException e) {
+                        yield new Response(e);
+                    }
+                }
                 case REGISTER -> Controller.INSTANCE.register(req);
             };
         } catch (Exception e) {
