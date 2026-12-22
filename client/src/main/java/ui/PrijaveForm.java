@@ -2,6 +2,7 @@ package ui;
 
 import common.domain.Email;
 import common.domain.JMBG;
+import common.domain.Korisnik;
 import common.dto.PrijavaDTO;
 import common.exceptions.ConnectionException;
 import controller.Controller;
@@ -9,7 +10,6 @@ import ui.tableModels.PrijaveTableModel;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
@@ -21,17 +21,19 @@ public class PrijaveForm {
     private JTable table;
     private JButton closeBtn;
     private final JDialog parent;
+    private final Korisnik korisnik;
 
-    public PrijaveForm(JFrame owner) {
+    public PrijaveForm(JFrame owner, Korisnik korisnik) {
+        this.korisnik = korisnik;
         parent = new JDialog(owner, "Pregled prijava", true);
         parent.setContentPane(panel1);
         parent.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
         table.setModel(new PrijaveTableModel(List.of()));
-        pretragaBtn.addActionListener(this::pretragaHandler);
+        pretragaBtn.addActionListener(e -> pretrazi());
         closeBtn.addActionListener(e -> parent.dispose());
     }
 
-    private void pretragaHandler(ActionEvent event) {
+    private void pretrazi() {
         String jmbg = jmbgField.getText().trim();
         String email = emailField.getText().trim();
         table.setModel(new PrijaveTableModel(List.of()));
@@ -77,9 +79,10 @@ public class PrijaveForm {
     }
 
     private void setControlsEnabled(boolean enabled) {
-        jmbgField.setEnabled(enabled);
-        emailField.setEnabled(enabled);
-        pretragaBtn.setEnabled(enabled);
+        boolean pretragaEnabled = enabled && korisnik == null;
+        jmbgField.setEnabled(pretragaEnabled);
+        emailField.setEnabled(pretragaEnabled);
+        pretragaBtn.setEnabled(pretragaEnabled);
         closeBtn.setEnabled(enabled);
         parent.setDefaultCloseOperation(enabled ? JDialog.DISPOSE_ON_CLOSE : JDialog.DO_NOTHING_ON_CLOSE);
     }
@@ -87,6 +90,11 @@ public class PrijaveForm {
     public void init() {
         parent.setSize(950, 500);
         parent.setLocationRelativeTo(parent.getOwner());
+        if (korisnik != null) {
+            jmbgField.setText(korisnik.getGradjanin().getJmbg().toString());
+            emailField.setText(korisnik.getEmail().toString());
+            pretrazi();
+        }
         parent.setVisible(true);
     }
 }

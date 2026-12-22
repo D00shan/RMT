@@ -1,11 +1,11 @@
 package common.dto;
 
-import common.domain.AnonimnaPrijava;
+import common.domain.Prijava;
 import common.domain.StatusPrijave;
 
 import java.io.Serializable;
 
 public record PrijavaDTO(
-        AnonimnaPrijava prijava,
+        Prijava prijava,
         StatusPrijave status
 ) implements Serializable {}

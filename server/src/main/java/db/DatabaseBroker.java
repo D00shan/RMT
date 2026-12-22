@@ -258,12 +258,20 @@ public enum DatabaseBroker {
     public List<PrijavaDTO> getPrijave(JMBG jmbg, Email email) throws SQLException {
         String query = """
                 SELECT p.prijava_id, p.startni_broj, p.velicina_majice, p.datum_prijave,
-                       t.trka_id, t.naziv, t.vreme_odrzavanja, t.max_mesta, g.ime, g.prezime
-                FROM AnonimnaPrijava a
-                JOIN Prijava p ON p.prijava_id = a.prijava_id
+                       t.trka_id, t.naziv, t.vreme_odrzavanja, t.max_mesta, g.ime, g.prezime,
+                       u.korisnik_id, u.username, u.start_paket
+                FROM (
+                    SELECT a.prijava_id, a.jmbg, a.email, NULL AS korisnik_id, NULL AS username, NULL AS start_paket
+                    FROM AnonimnaPrijava a
+                    UNION ALL
+                    SELECT r.prijava_id, k.jmbg, k.email, k.korisnik_id, k.username, r.start_paket
+                    FROM RegistrovanaPrijava r
+                    JOIN Korisnik k ON k.korisnik_id = r.korisnik_id
+                ) u
+                JOIN Prijava p ON p.prijava_id = u.prijava_id
                 JOIN Trka t ON t.trka_id = p.trka_id
-                JOIN Gradjanin g ON g.jmbg = a.jmbg
-                WHERE a.jmbg = ? AND a.email = ?
+                JOIN Gradjanin g ON g.jmbg = u.jmbg
+                WHERE u.jmbg = ? AND u.email = ?
                 ORDER BY p.datum_prijave DESC
                 """;
         List<PrijavaDTO> prijave = new ArrayList<>();
@@ -278,9 +286,20 @@ public enum DatabaseBroker {
                     Gradjanin gradjanin = new Gradjanin(jmbg, rs.getString("ime"), rs.getString("prezime"));
                     Trka trka = new Trka(rs.getInt("max_mesta"), LocalDateTime.parse(rs.getString("vreme_odrzavanja")),
                             rs.getString("naziv"), rs.getLong("trka_id"));
-                    AnonimnaPrijava prijava = new AnonimnaPrijava(rs.getLong("prijava_id"), rs.getInt("startni_broj"),
-                            Velicina.valueOf(rs.getString("velicina_majice")), LocalDateTime.parse(rs.getString("datum_prijave")),
-                            trka, email, gradjanin);
+                    long prijavaID = rs.getLong("prijava_id");
+                    int startniBroj = rs.getInt("startni_broj");
+                    Velicina velicina = Velicina.valueOf(rs.getString("velicina_majice"));
+                    LocalDateTime datum = LocalDateTime.parse(rs.getString("datum_prijave"));
+
+                    Prijava prijava;
+                    long korisnikID = rs.getLong("korisnik_id");
+                    if (rs.wasNull()) {
+                        prijava = new AnonimnaPrijava(prijavaID, startniBroj, velicina, datum, trka, email, gradjanin);
+                    } else {
+                        Korisnik korisnik = new Korisnik(korisnikID, rs.getString("username"), null, email, gradjanin);
+                        StartPaket paket = StartPaket.valueOf(rs.getString("start_paket"));
+                        prijava = new RegistrovanaPrijava(prijavaID, startniBroj, velicina, datum, trka, paket, korisnik);
+                    }
 
                     prijave.add(new PrijavaDTO(prijava, prijava.getStatus(sada)));
                 }

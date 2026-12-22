@@ -29,7 +29,7 @@ public class MainForm {
     private void initComponents() {
         trkeBtn.addActionListener(e -> ucitajTrke(trke -> new TrkeForm(parent, trke).init()));
         prijavaBtn.addActionListener(e -> ucitajTrke(trke -> new PrijavaForm(parent, trke, korisnik).init()));
-        prijaveBtn.addActionListener(e -> new PrijaveForm(parent).init());
+        prijaveBtn.addActionListener(e -> new PrijaveForm(parent, korisnik).init());
         registracijaBtn.addActionListener(e -> new RegistracijaForm(parent).init());
         loginBtn.addActionListener(e -> new LoginForm(parent, this::prikaziKorisnika).init());
     }
