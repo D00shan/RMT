@@ -1,17 +1,18 @@
 package ui.tableModels;
 
-import common.dto.PrijavaDTO;
+import common.domain.Prijava;
 
 import javax.swing.table.AbstractTableModel;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class PrijaveTableModel extends AbstractTableModel {
-    private final List<PrijavaDTO> prijave;
+    private final List<Prijava> prijave;
     private final String[] columns = {"Trka", "Vreme starta", "Startni broj", "Veličina majice", "Datum prijave", "Startnina", "Status"};
     private final DateTimeFormatter format = DateTimeFormatter.ofPattern("dd.MM.yyyy. HH:mm");
 
-    public PrijaveTableModel(List<PrijavaDTO> prijave) {
+    public PrijaveTableModel(List<Prijava> prijave) {
         this.prijave = prijave;
     }
 
@@ -32,8 +33,7 @@ public class PrijaveTableModel extends AbstractTableModel {
 
     @Override
     public Object getValueAt(int i, int j) {
-        PrijavaDTO dto = prijave.get(i);
-        var prijava = dto.prijava();
+        Prijava prijava = prijave.get(i);
 
         return switch (j) {
             case 0 -> prijava.getTrka().getNaziv();
@@ -42,7 +42,7 @@ public class PrijaveTableModel extends AbstractTableModel {
             case 3 -> prijava.getVelicinaMajice();
             case 4 -> prijava.getDatumPrijave().format(format);
             case 5 -> prijava.getStartnina() ? "Da" : "Ne";
-            case 6 -> switch (dto.status()) {
+            case 6 -> switch (prijava.getStatus(LocalDateTime.now())) {
                 case U_OBRADI -> "U obradi";
                 case ZAKLJUCANA -> "Zaključana";
                 case ZAVRSENA -> "Završena";

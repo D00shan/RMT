@@ -3,7 +3,7 @@ package ui;
 import common.domain.Email;
 import common.domain.JMBG;
 import common.domain.Korisnik;
-import common.dto.PrijavaDTO;
+import common.domain.Prijava;
 import common.exceptions.ConnectionException;
 import controller.Controller;
 import ui.tableModels.PrijaveTableModel;
@@ -47,16 +47,16 @@ public class PrijaveForm {
         }
 
         setControlsEnabled(false);
-        new SwingWorker<List<PrijavaDTO>, Void>() {
+        new SwingWorker<List<Prijava>, Void>() {
             @Override
-            protected List<PrijavaDTO> doInBackground() throws ConnectionException {
+            protected List<Prijava> doInBackground() throws ConnectionException {
                 return Controller.INSTANCE.getPrijave(jmbg, email);
             }
 
             @Override
             protected void done() {
                 try {
-                    List<PrijavaDTO> prijave = get();
+                    List<Prijava> prijave = get();
                     table.setModel(new PrijaveTableModel(prijave));
                     if (prijave.isEmpty())
                         JOptionPane.showMessageDialog(parent, "Nema prijava za uneti JMBG i e-mail.");

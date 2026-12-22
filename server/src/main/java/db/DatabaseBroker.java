@@ -1,7 +1,6 @@
 package db;
 
 import common.domain.*;
-import common.dto.PrijavaDTO;
 import common.dto.TrkaDTO;
 import org.sqlite.SQLiteConfig;
 
@@ -255,7 +254,7 @@ public enum DatabaseBroker {
         }
     }
 
-    public List<PrijavaDTO> getPrijave(JMBG jmbg, Email email) throws SQLException {
+    public List<Prijava> getPrijave(JMBG jmbg, Email email) throws SQLException {
         String query = """
                 SELECT p.prijava_id, p.startni_broj, p.velicina_majice, p.datum_prijave,
                        t.trka_id, t.naziv, t.vreme_odrzavanja, t.max_mesta, g.ime, g.prezime,
@@ -274,8 +273,7 @@ public enum DatabaseBroker {
                 WHERE u.jmbg = ? AND u.email = ?
                 ORDER BY p.datum_prijave DESC
                 """;
-        List<PrijavaDTO> prijave = new ArrayList<>();
-        LocalDateTime sada = LocalDateTime.now();
+        List<Prijava> prijave = new ArrayList<>();
 
         try (var statement = conn.prepareStatement(query)) {
             statement.setString(1, jmbg.toString());
@@ -301,7 +299,7 @@ public enum DatabaseBroker {
                         prijava = new RegistrovanaPrijava(prijavaID, startniBroj, velicina, datum, trka, paket, korisnik);
                     }
 
-                    prijave.add(new PrijavaDTO(prijava, prijava.getStatus(sada)));
+                    prijave.add(prijava);
                 }
             }
         }

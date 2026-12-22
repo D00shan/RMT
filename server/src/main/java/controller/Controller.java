@@ -4,7 +4,6 @@ import common.domain.*;
 import common.dto.LoginDTO;
 import common.dto.NovaPrijavaDTO;
 import common.dto.PretragaPrijavaDTO;
-import common.dto.PrijavaDTO;
 import common.dto.TrkaDTO;
 import common.net.Request;
 import common.net.Response;
@@ -159,7 +158,7 @@ public enum Controller {
         JMBG jmbg = new JMBG(pretraga.jmbg());
         Email email = new Email(pretraga.email());
 
-        List<PrijavaDTO> prijave = dbbr.executeTransaction(() -> dbbr.getPrijave(jmbg, email));
+        List<Prijava> prijave = dbbr.executeTransaction(() -> dbbr.getPrijave(jmbg, email));
 
         return new Response((Serializable) prijave);
     }

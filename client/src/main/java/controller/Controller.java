@@ -5,7 +5,6 @@ import common.domain.Prijava;
 import common.dto.LoginDTO;
 import common.dto.NovaPrijavaDTO;
 import common.dto.PretragaPrijavaDTO;
-import common.dto.PrijavaDTO;
 import common.dto.TrkaDTO;
 import common.exceptions.ConnectionException;
 import common.net.Method;
@@ -105,12 +104,12 @@ public enum Controller {
         return (String) res.getBody();
     }
 
-    public List<PrijavaDTO> getPrijave(String jmbg, String email) throws ConnectionException {
+    public List<Prijava> getPrijave(String jmbg, String email) throws ConnectionException {
         Response res = sendRequest(Method.GET_PRIJAVE, new PretragaPrijavaDTO(jmbg, email));
 
         if (!res.isValid())
             throw new RuntimeException(res.getException());
 
-        return (List<PrijavaDTO>) res.getBody();
+        return (List<Prijava>) res.getBody();
     }
 }
